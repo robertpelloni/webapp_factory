@@ -62,7 +62,7 @@ function formatSlackPayload({ type = 'info', title, message, details }) {
   if (details && typeof details === 'object' && !Array.isArray(details) && Object.keys(details).length > 0) {
     const fields = Object.entries(details).map(([k, v]) => ({
       type: 'mrkdwn',
-      text: `*${k}:*\n${String(v)}`
+      text: `*${sanitizeDetailName(k)}:*\n${coerceDetailValue(v)}`
     }));
     blocks.push({
       type: 'section',

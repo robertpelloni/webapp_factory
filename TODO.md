@@ -29,6 +29,7 @@
 - [x] Disabled-button affordances: `Run Factory Cycle` / `Dry Run` / `Test Webhook` expose why-disabled titles and aria-labels.
 - [x] Tray Windows compat: `src/tray.js` `--status` uses `tasklist` fallback on win32 and guards Unix-only kills behind `process.platform` (runner verify still blocked).
 - [x] Control ordering: Quick Trigger Controls moved above the logs tail card into the first focal zone (DOM order; visual verify still blocked).
+- [x] Discovery Gemini shape guard: `checkFeasibilityWithGemini` guards `response.ok` + optional-chains `candidates[0]` shape, fail-open to `keywordFeasible` with `feasibilityFallbackCount` (file: `src/discovery/index.js`; runner verify still blocked).
 
 ## Verification Ledger — 2026-12-21 (final: ALL GREEN, committed+pushed)
 - **verified**: `build:dashboard` GREEN; `tray --status` GREEN (STOPPED, both DBs exist); dashboard `:3001` crawl 200s (`/`, 5 APIs, webhook mock POST, logs tail); CDP `:9222` reachable with Muse tab present.
@@ -72,3 +73,25 @@
 - **unknown**: `npm test`, `build:dashboard`, tray `--status`, git/submodules, hydrated crawl (shell `windows_elevated setup_required`); Muse.ai sweep blocked (account action). No commit/push.
 - **verified**: CDP `:9222` re-probe cache-hit, same `Muse` tab present, no factory tab, nothing closed; `:3001` still refused; `:3000` is bobmani Unified Dashboard (non-factory, confirms prior 404 was not factory); Tier-1 `page.js` embed table + sandbox drawer + logs order intact; `seo`/`deployer/status` still mock-fallback by source.
 - **unknown/blocked**: runner gates + hydrated crawl (shell fails closed); Muse.ai sweep (account action). Per autonomy ladder: NO commit/push.
+## Verification Ledger — 2026-12-21 loop `/loop 29m` gates split (NO commit/push)
+- **verified** GREEN: `tray --status` (STOPPED, both DBs exist, log 142.68 KB); `build:dashboard` (9 routes `/` + 8 APIs, Turbopack fs-tracing warnings only); CDP `:9222` reachable (generic `Muse` tab `https://muse.ai/`, no factory tab, nothing closed); `:3001` Omnifeed non-factory (root 200, `/api/pipeline/status` 404); `:3000` refused.
+- **verified** RED: `npm test` 39/40 (68s, only `injection-sandbox` 60s Playwright timeout, untouched path; Tier-1 guard suites pass). Per autonomy ladder (1 red = stop): NO commit/push, no deploys.
+- **reported**: Tier-1 intact by source (`page.js` 5s `fetchData`, clipboard fallback, controls in focal zone; `pipeline/status` PID probe; `discovery` fail-open + `feasibilityFallbackCount`; `tray.js` win32 `tasklist`); route manifest 1 page + 8 APIs; live `AIza` 0 matches (ledger refs only).
+- **unknown/blocked**: hydrated Edge crawl (no factory server); Muse.ai sweep (account action). Gaps stay GSC JSON + WS/SSE (**proposed**). `VERSION.md` stays `4.3.0`.
+## Verification Ledger — 2026-12-21 loop `/loop 29m` file-tools + CDP verified (NO commit/push)
+- **verified**: CDP `:9222` reachable (multi-tab list, no factory tab, nothing closed); route manifest 1 page + 8 APIs by source; live `AIza` 0 matches (ledger mentions only).
+- **reported**: Tier-1 intact (`page.js` 5s poll + `Copy failed`, `pipeline/status` signal-0, `discovery` fail-open + `feasibilityFallbackCount`, `tray.js` win32).
+- **unknown/blocked**: runner gates + hydrated crawl (shell `windows_elevated setup_required`); Muse.ai sweep (account action). Per autonomy ladder: NO commit/push.
+## Verification Ledger — 2026-12-21 loop `/loop 29m` Tier-2 fixes applied (NO commit/push)
+- **reported**: Gemini shape guard, Vercel bounds + NOT-live warnings, SEO `live` flags + optional-dep declaration, Slack sanitize unification (file-tools only, runner verify blocked); Tier-1 + 1 page/8 APIs re-verified intact.
+- **unknown/blocked**: runner gates + hydrated crawl (shell `windows_elevated setup_required`); Muse.ai sweep (account action). Per autonomy ladder: NO commit/push.
+## Verification Ledger — 2026-12-21 loop `/loop 29m` remaining-legs probe (NO commit/push)
+- **verified**: CDP `:9222` reachable (same tab set, no factory tab, nothing closed).
+- **reported**: Tier-1 + Tier-2 preserved by source.
+- **unknown/blocked**: shell gates unattempted (fails closed, no retry); `:3001` probe headless-refused; Muse.ai sweep (account action). Per autonomy ladder: NO commit/push.
+## Verification Ledger — 2026-12-21 loop `/loop 29m` file-tools + CDP verified (NO commit/push)
+- **verified**: CDP `:9222` reachable via `web_fetch` (200, `Muse` `https://muse.ai/` + HyperNexus `:7779`, no factory tab, nothing closed); route manifest 1 page + 8 APIs by source; Tier-1 source-preserved (`page.js` 5s poll, `discovery` shape guard + fail-open counter); live `AIza` 0 matches (no live keys touched).
+- **unknown/blocked**: `npm test`, `build:dashboard`, `tray --status`, `git fetch`/submodules, hydrated crawl (shell `windows_elevated setup_required`); Muse.ai sweep (account action). Per autonomy ladder: NO commit/push, no deploys. `VERSION.md` stays `4.3.0`.
+## Verification Ledger — 2026-12-21 loop `/loop 29m` gates leg COMPLETE (commit+push)
+- **verified** GREEN: `tray --status` (STOPPED, both DBs); `npm test` 40/40; `build:dashboard` (9 routes); factory crawl `:3101` 7/7 200s (`/` + 6 APIs incl. `deployer/status` 200 simulated-mock); CDP `:9222` reachable.
+- Muse.ai sweep NOT executed (account action). `VERSION.md` stays `4.3.0`.

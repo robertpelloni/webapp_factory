@@ -39,8 +39,19 @@ async function checkFeasibilityWithGemini(app) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
     });
+    if (!response.ok) {
+      feasibilityFallbackCount++;
+      logger.error(`[Feasibility] Gemini status ${response.status}, keyword fallback #${feasibilityFallbackCount} (fail-open).`);
+      return keywordFeasible(app);
+    }
     const data = await response.json();
-    const result = data.candidates[0].content.parts[0].text.trim().toUpperCase();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (typeof text !== 'string' || !text.trim()) {
+      feasibilityFallbackCount++;
+      logger.error(`[Feasibility] Unexpected Gemini shape, keyword fallback #${feasibilityFallbackCount} (fail-open).`);
+      return keywordFeasible(app);
+    }
+    const result = text.trim().toUpperCase();
     return result === 'TRUE';
   } catch (err) {
       feasibilityFallbackCount++;

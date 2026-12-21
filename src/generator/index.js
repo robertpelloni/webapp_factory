@@ -13,8 +13,17 @@ async function callGemini(prompt) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
     });
+    if (!response.ok) {
+      logger.error(`[Gemini API] Unexpected status ${response.status}, falling back to mock.`);
+      return null;
+    }
     const data = await response.json();
-    return data.candidates[0].content.parts[0].text;
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (typeof text !== 'string' || !text.trim()) {
+      logger.error('[Gemini API] Unexpected response shape (no candidates text), falling back to mock.');
+      return null;
+    }
+    return text;
   } catch (error) {
     logger.error('[Gemini API] Error calling Gemini:', error);
     return null;

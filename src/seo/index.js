@@ -116,14 +116,17 @@ async function triggerIndexing(subdomain) {
   const credentialsPath = credentialsCandidates.find((p) => fs.existsSync(p))
     || credentialsCandidates[0];
 
+  // Live path is opt-in: it needs the optional `googleapis` dependency
+  // (not in root package.json by design) plus a `gcp-service-account.json`
+  // key file. Without both, callers must treat the mock result as NOT live.
   if (fs.existsSync(credentialsPath)) {
     try {
       let google;
       try {
         google = require('googleapis');
       } catch (requireErr) {
-        logger.error(`[SEO] googleapis module is not installed: ${requireErr.message}`);
-        return { success: false, error: 'googleapis module is not installed' };
+        logger.error('[SEO] Live indexing unavailable: optional `googleapis` module is not installed (run `npm install googleapis` to enable) — NOT live, no URL was submitted.');
+        return { success: false, live: false, error: 'googleapis module is not installed (optional live-path dependency)' };
       }
       const auth = new google.auth.GoogleAuth({
         keyFile: credentialsPath,
@@ -140,14 +143,14 @@ async function triggerIndexing(subdomain) {
       });
 
       logger.info(`[SEO] Validated GCP credentials. Successfully pinged Google Indexing API for https://${cleanSubdomain}. Status: ${res.status}`);
-      return { success: true, method: 'API', data: res.data };
+      return { success: true, method: 'API', live: true, data: res.data };
     } catch (error) {
       logger.error(`[SEO] Failed to ping Google Indexing API: ${error.message}`);
       return { success: false, error: error.message };
     }
   } else {
-    logger.warn(`[SEO] gcp-service-account.json not found. Falling back to simple ping/mock indexing for https://${cleanSubdomain}`);
-    return { success: true, method: 'mock' };
+    logger.warn(`[SEO] gcp-service-account.json not found. Falling back to simple ping/mock indexing for https://${cleanSubdomain} — NOT live, no URL was submitted.`);
+    return { success: true, method: 'mock', live: false };
   }
 }
 

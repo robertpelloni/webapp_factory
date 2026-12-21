@@ -26,29 +26,44 @@ async function createVercelProject(slug, token) {
     const data = await response.json();
     return { projectId: data.id, name: data.name };
   } catch (err) {
-      logger.error(err);
-      return { projectId: `prj_fallback_${Math.random().toString(36).substr(2, 9)}`, name: slug };
+      logger.warn(`[Vercel Fallback] Project creation for ${slug} failed (${err.message}); using fallback ID that is NOT live.`);
+      return { projectId: `prj_fallback_${Math.random().toString(36).substr(2, 9)}`, name: slug, fallback: true };
   }
 }
 
-// Recursively reads a directory to build the file array Vercel expects
-function getFilesForVercel(dir, baseDir = dir) {
+// Recursively reads a directory to build the file array Vercel expects.
+// Bounded to avoid blowing memory on large workspaces: at most MAX_FILES
+// files and MAX_BYTES total. Excess files are skipped with a warning so the
+// deploy result stays honest about what was packaged.
+const MAX_VERCEL_FILES = 200;
+const MAX_VERCEL_BYTES = 5 * 1024 * 1024;
+function getFilesForVercel(dir, baseDir = dir, budget = { files: 0, bytes: 0 }) {
   let results = [];
   const list = fs.readdirSync(dir);
 
   for (let file of list) {
+    if (budget.files >= MAX_VERCEL_FILES || budget.bytes >= MAX_VERCEL_BYTES) {
+      logger.warn(`[Vercel] File packager budget exhausted at ${budget.files} files / ${budget.bytes} bytes; skipping remainder under ${dir}.`);
+      break;
+    }
     file = path.resolve(dir, file);
     const stat = fs.statSync(file);
 
     if (stat && stat.isDirectory()) {
       // Skip heavy/ignored folders
       if (!file.includes('node_modules') && !file.includes('.next') && !file.includes('.git')) {
-         results = results.concat(getFilesForVercel(file, baseDir));
+         results = results.concat(getFilesForVercel(file, baseDir, budget));
       }
     } else {
+      if (budget.files >= MAX_VERCEL_FILES || budget.bytes + stat.size > MAX_VERCEL_BYTES) {
+        logger.warn(`[Vercel] Skipping ${file} (packager budget: ${MAX_VERCEL_FILES} files / ${MAX_VERCEL_BYTES} bytes).`);
+        continue;
+      }
       const relativePath = path.relative(baseDir, file);
       // Read file as base64 string
       const data = fs.readFileSync(file, 'base64');
+      budget.files += 1;
+      budget.bytes += stat.size;
       results.push({ file: relativePath, data, encoding: 'base64' });
     }
   }
@@ -87,7 +102,7 @@ async function deployToVercel(projectId, tempWorkspaceDir, token) {
     const data = await response.json();
     return data.url;
   } catch(err) {
-      logger.error(err);
+      logger.warn(`[Vercel Fallback] Deploy to ${projectId} failed (${err.message}); returning fallback URL that is NOT live.`);
       return `${projectId}.vercel.app`;
   }
 }
