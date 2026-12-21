@@ -64,17 +64,28 @@ async function showStatus() {
     console.log('Daemon Logs (factory.log):    None yet');
   }
 
-  // Check running node processes
+  // Check running node processes (Unix pgrep with Windows tasklist fallback)
   try {
-    const pgrep = execSync("pgrep -af 'node.*(index\\.js|scheduler|next)' || true").toString().trim();
-    if (pgrep) {
-      console.log('\nRunning Factory Processes:');
-      console.log(pgrep);
+    if (process.platform === 'win32') {
+      const out = execSync('tasklist /FI "IMAGENAME eq node.exe" /FO CSV /NH', { windowsHide: true }).toString().trim();
+      const rows = out.split('\n').filter((line) => line.toLowerCase().includes('node.exe'));
+      if (rows.length) {
+        console.log('\nRunning Factory Processes (node.exe):');
+        rows.forEach((row) => console.log(row.replace(/"/g, '')));
+      } else {
+        console.log('\nNo active factory background daemons running.');
+      }
     } else {
-      console.log('\nNo active factory background daemons running.');
+      const pgrep = execSync("pgrep -af 'node.*(index\\.js|scheduler|next)' || true").toString().trim();
+      if (pgrep) {
+        console.log('\nRunning Factory Processes:');
+        console.log(pgrep);
+      } else {
+        console.log('\nNo active factory background daemons running.');
+      }
     }
   } catch {
-    // Ignore error
+    console.log('\nProcess list unavailable on this platform.');
   }
 }
 
@@ -97,15 +108,17 @@ async function runCycle(isDryRun = false) {
 function quitServers() {
   console.log('Terminating factory and dashboard processes...');
   try {
-    // Kill processes listening on port 3000
-    try {
-      execSync('kill $(lsof -t -i :3000) 2>/dev/null || true');
-    } catch {}
+    // Unix-only port/process kills; on Windows rely on the PID file + process.kill below.
+    if (process.platform !== 'win32') {
+      try {
+        execSync('kill $(lsof -t -i :3000) 2>/dev/null || true');
+      } catch {}
 
-    // Kill node index.js or daemon processes
-    try {
-      execSync("pkill -f 'node.*index\\.js' 2>/dev/null || true");
-    } catch {}
+      // Kill node index.js or daemon processes
+      try {
+        execSync("pkill -f 'node.*index\\.js' 2>/dev/null || true");
+      } catch {}
+    }
 
     if (fs.existsSync(PID_FILE)) {
       try {

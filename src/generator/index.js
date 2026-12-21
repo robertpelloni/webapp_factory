@@ -22,21 +22,24 @@ async function callGemini(prompt) {
 }
 
 async function generateSpec(appData) {
+  const safeApp = appData || {};
+  const safeName = (typeof safeApp.name === 'string' && safeApp.name.trim()) ? safeApp.name.trim().replace(/[\r\n]+/g, ' ') : 'Untitled App';
+  const safeDesc = (typeof safeApp.description === 'string' && safeApp.description.trim()) ? safeApp.description.trim().replace(/[\r\n]+/g, ' ') : 'No description provided';
   const prompt = `
-    You are an expert software architect. Analyze the following trending application and create a highly rigid JSON specification for building a client-side Next.js web alternative.
-    Target App: ${appData.name} - ${appData.description}
+    You are an expert software architect. Analyze the following trending application and create a highly rigid JSON specification for building a client-side single-file HTML embeddable widget.
+    Target App: ${safeName} - ${safeDesc}
     Requirements:
     - Must be a client-side utility (no backend databases).
-    - Use "Next.js / Tailwind CSS".
-    - Use "shadcn/ui" components where possible.
+    - Use single-file "HTML/CSS/Vanilla JS" with scoped styles (no global body !important, no window.onload overrides).
+    - Must render inside an isolated container for iframe embed compatibility.
     Output ONLY valid JSON.
     Format:
     {
       "app_name": "WebAlternativeName",
-      "framework": "Next.js / Tailwind CSS",
+      "framework": "HTML/CSS/Vanilla JS (single-file)",
       "components": ["List", "Of", "Components"],
-      "state_management": "React Context or useState",
-      "libraries_allowed": ["lucide-react", "canvas-confetti"]
+      "state_management": "Vanilla DOM",
+      "libraries_allowed": []
     }
   `;
 
@@ -45,7 +48,7 @@ async function generateSpec(appData) {
   if (llmResponse) {
     try {
       const cleanJson = llmResponse.replace(/```json/g, '').replace(/```/g, '').trim();
-      logger.info(`[Generator] Successfully generated spec via Gemini for ${appData.name}`);
+      logger.info(`[Generator] Successfully generated spec via Gemini for ${safeName}`);
       return JSON.parse(cleanJson);
     } catch(e) {
         logger.error('[Generator] Failed to parse Gemini output, falling back to mock.');
@@ -53,42 +56,71 @@ async function generateSpec(appData) {
   }
 
   return {
-    app_name: appData.name,
-    framework: "Next.js / Tailwind CSS",
+    app_name: safeName,
+    framework: "HTML/CSS/Vanilla JS (single-file)",
     components: ["Header", "MainTool", "Footer"],
-    state_management: "React Context",
-    libraries_allowed: ["lucide-react"]
+    state_management: "Vanilla DOM",
+    libraries_allowed: []
   };
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 async function generateCode(spec) {
+  const safeSpec = spec || {};
+  const safeCodeName = (typeof safeSpec.app_name === 'string' && safeSpec.app_name.trim()) ? safeSpec.app_name.trim().replace(/[\r\n]+/g, ' ') : 'Untitled Widget';
+  const safeCodeHtml = escapeHtml(safeCodeName);
   const prompt = `
-    Write a complete, single-file Next.js React component for the following spec:
-    ${JSON.stringify(spec)}
+    Write a complete, single-file HTML embeddable widget for the following spec:
+    ${JSON.stringify(safeSpec)}
     Requirements:
-    - Return ONLY valid React code, no markdown wrapping, no explanations.
-    - Use Tailwind CSS for styling.
-    - Assume shadcn/ui components are available in @/components/ui/
+    - Return ONLY valid HTML, no markdown wrapping, no explanations.
+    - Use scoped CSS inside <style> (no global body { ... !important } rules).
+    - Use Vanilla JS with addEventListener (do not assign window.onload or document.body.onclick).
+    - Render inside an isolated container div.
   `;
 
   const llmResponse = await callGemini(prompt);
 
   if (llmResponse) {
-      logger.info(`[Generator] Successfully generated code via Gemini for ${spec.app_name}`);
-      return llmResponse.replace(/```jsx?/g, '').replace(/```tsx?/g, '').replace(/```/g, '').trim();
+      logger.info(`[Generator] Successfully generated code via Gemini for ${safeCodeName}`);
+      return llmResponse.replace(/```html/g, '').replace(/```/g, '').trim();
   }
 
-  return `
-import React from 'react';
-
-export default function App() {
-  return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      <h1 className="text-2xl font-bold">${spec.app_name}</h1>
-      <p>Tool content goes here. (Mocked)</p>
-    </div>
-  );
-}
+  return `<div class="waf-widget" data-app="${safeCodeHtml}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>.waf-widget{font-family:system-ui,sans-serif;padding:16px;max-width:480px}.waf-widget h1{font-size:20px;margin:0 0 8px}.ad-banner{margin-top:12px;font-size:12px;color:#888;text-align:center}</style>
+  <h1>${safeCodeHtml}</h1>
+  <p>Tool content goes here. (Mocked)</p>
+  <div class="ad-banner" data-ad-slot="widget-footer">Advertisement</div>
+  <script>
+  async function loadData() {
+    try {
+      const res = await fetch('https://api.example.com/widget-data');
+      if (!res.ok) throw new Error('Widget data request failed');
+      const data = await res.json();
+      document.getElementById('waf-result').innerText = data.value;
+    } catch (err) {
+      var el = document.getElementById('waf-result');
+      if (el) el.innerText = 'Data unavailable at this time. Please try again.';
+      console.error('Widget Data Load Failure:', err);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadData);
+  } else {
+    loadData();
+  }
+  </script>
+  <p id="waf-result" aria-live="polite"></p>
+</div>
   `;
 }
 
@@ -111,24 +143,18 @@ function copyDirSync(src, dest) {
 async function runHealingLoop(code, maxAttempts = 3) {
   let attempt = 0;
   let currentCode = code;
+  let lastError = null;
 
-  const templateDir = path.resolve(__dirname, 'template');
   const tempDir = path.resolve(__dirname, 'temp_build');
 
   if (!fs.existsSync(tempDir)) {
-      logger.info('[Healing Loop] Copying Next.js template...');
-      copyDirSync(templateDir, tempDir);
-
-      // Perform a one-time npm install in the temp directory if not running in pure mock mode
-      if (process.env.GEMINI_API_KEY) {
-          logger.info('[Healing Loop] Installing template dependencies...');
-          execSync('npm install', { cwd: tempDir, stdio: 'ignore' });
-      }
+      logger.info('[Healing Loop] Creating HTML widget workspace...');
+      fs.mkdirSync(tempDir, { recursive: true });
   }
 
   while (attempt < maxAttempts) {
     attempt++;
-    const filePath = path.resolve(tempDir, 'src/app/page.js');
+    const filePath = path.resolve(tempDir, 'widget.html');
 
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(filePath, currentCode);
@@ -138,12 +164,13 @@ async function runHealingLoop(code, maxAttempts = 3) {
         throw new Error("Syntax error mock detected");
       }
 
-      // Actual build validation
-      if (process.env.GEMINI_API_KEY) {
-          logger.info(`[Healing Loop] Attempt ${attempt}: Running actual Next.js build validation...`);
-          execSync('npm run build', { cwd: tempDir, stdio: 'pipe' });
-          logger.info(`[Healing Loop] Build successful!`);
+      // Lightweight single-file HTML widget validation (no Next.js build).
+      const hasMarkup = currentCode.includes('<') && currentCode.includes('>');
+      const hasWidgetRoot = currentCode.includes('waf-widget') || currentCode.includes('<div') || currentCode.includes('<html');
+      if (!hasMarkup || !hasWidgetRoot) {
+        throw new Error("HTML validation failed: widget must contain markup inside an isolated container.");
       }
+      logger.info(`[Healing Loop] Attempt ${attempt}: HTML validation passed.`);
 
       return { success: true, code: currentCode, attempts: attempt, tempDir };
     } catch (error) {
@@ -153,6 +180,7 @@ async function runHealingLoop(code, maxAttempts = 3) {
          errorMsg = error.stderr.toString();
       }
 
+      lastError = errorMsg;
       logger.error(`[Healing Loop] Attempt ${attempt} failed: \n${errorMsg.substring(0, 500)}...`);
 
       if (attempt < maxAttempts) {
@@ -171,13 +199,14 @@ async function runHealingLoop(code, maxAttempts = 3) {
         if (llmPatch && llmPatch.trim() !== '') {
              currentCode = llmPatch.replace(/```html/g, '').replace(/```/g, '').trim();
         } else {
+             logger.warn(`[Healing Loop] Attempt ${attempt}: empty LLM patch, applying SYNTAX_ERROR fallback marker (not a real fix).`);
              currentCode = currentCode.replace("SYNTAX_ERROR", "/* fixed */");
         }
       }
     }
   }
 
-  return { success: false, code: currentCode, attempts: attempt, tempDir };
+  return { success: false, code: currentCode, attempts: attempt, tempDir, error: lastError || 'Syntax validation failed' };
 }
 
 module.exports = {

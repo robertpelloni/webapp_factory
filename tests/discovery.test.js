@@ -10,8 +10,10 @@ async function test() {
   const newApps = await runDiscovery();
   console.log("Newly Discovered Feasible Apps:", newApps.map(a => a.name));
 
-  if (newApps.length !== 2) {
-    console.error("Test failed, expected 2 feasible apps.");
+  // 6 feasible mocks in test env: 2 App Store + 2 Product Hunt + 2 prompts
+  // (the "Complex Photoshop Clone" mock is rejected by the feasibility filter).
+  if (newApps.length !== 6) {
+    console.error("Test failed, expected 6 feasible apps.");
     process.exit(1);
   }
 

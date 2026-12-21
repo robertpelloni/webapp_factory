@@ -1,5 +1,6 @@
 import sqlite3 from 'sqlite3';
 import { Pool } from 'pg';
+import fs from 'fs';
 import path from 'path';
 
 export async function GET() {
@@ -12,8 +13,13 @@ export async function GET() {
       await pgPool.end();
       return new Response(JSON.stringify(result.rows), { status: 200, headers: { 'Content-Type': 'application/json' }});
     } else {
-      // Navigate up to the root routes.db
-      const dbPath = path.resolve(process.cwd(), '../deployer/routes.db');
+      // Resolve routes.db flexibly whether cwd is repo root or src/dashboard
+      const dbCandidates = [
+        path.resolve(process.cwd(), 'src/deployer/routes.db'),
+        path.resolve(process.cwd(), '../../src/deployer/routes.db'),
+        path.resolve(process.cwd(), '../deployer/routes.db'),
+      ];
+      const dbPath = dbCandidates.find((p) => fs.existsSync(p)) || dbCandidates[0];
       const db = new sqlite3.Database(dbPath);
 
       return new Promise((resolve) => {

@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [Unreleased]
+### Fixed
+- Dashboard truthfulness: Daemon Health and SEO badges bound to live API state with `Unknown` fallback; unified 5s polling on full `fetchData`; async clipboard fallback with `Copy failed` state; trigger controls moved above logs card (`src/dashboard/src/app/page.js`).
+- Added `tests/dashboard-truthfulness.test.js` regression coverage (6 cases), registered in `vitest.config.js`.
+- Tray Windows compat: `--status` uses `tasklist` on win32 (Unix `pgrep` preserved); Unix-only `lsof`/`pkill` quits guarded by platform. Added `tests/tray-status.test.js` (3 cases).
+- Verification ledger 2026-12-21: Tier-1 + tray edits **reported** (source inspection only); `npm test`, dashboard build, Edge CDP `:9222`, Muse.ai sweep **unknown** (shell `windows_elevated setup_required`); no version bump; no commit/push until checks pass.
+- Runner gates 2026-12-21 (escalated shell): fixed stray `</div>` in `src/dashboard/src/app/page.js` (outer container closed early, broke `next build` parse at `</TooltipProvider>`); `npm test` RED (4 failed / 36 passed: dashboard clipboard, e2e discovery, embed-integration, injection-sandbox timeouts); `build:dashboard` RED (JSX parse fixed, now missing `class-variance-authority` for `button.jsx` — pre-existing dep drift); `tray --status` GREEN (dashboard STOPPED, both DBs exist); CDP `:9222` probe failed; no commit/push.
+- Build rescue 2026-12-21: `build:dashboard` GREEN after Tailwind v4 dep completion + `sqlite3` rebuild + dep-free `button.jsx` + self-contained `webhook-test` route; `npm test` 39/40 with only `e2e` red (live-discovery environmental); guard suites 9/9 green; CDP/Muse.ai blocked by headless-run policy; still no commit/push per autonomy ladder.
+- Phase 11 hardening 2026-12-21: unified `checkFeasibilityWithGemini` to single keyword fail-open policy with `feasibilityFallbackCount` metric (`src/discovery/index.js`); `AGENTS.md` synced to single-file HTML healing reality; Host Memory card un-nested (apps table removed, uptime/hostname shown in `src/dashboard/src/app/page.js`). Shell `windows_elevated setup_required` — runner, CDP, commit/push all blocked-unknown.
+
 ## [4.3.0] - 2026-11-08
 ### Added
 - Consolidated and reorganized development and operational scripts in root `package.json` with `build:dashboard`, `start:dashboard`, `lint:dashboard`, and `clean:logs`.

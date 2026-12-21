@@ -90,9 +90,16 @@ function getRoute(slug) {
 }
 
 async function deployApp(appName, code, tempDir = null) {
+  if (typeof appName !== 'string' || !appName.trim()) {
+    throw new Error('[Deployer] deployApp called with invalid appName, refusing to deploy.');
+  }
   await initDeployDb();
 
-  const slug = appName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+  const cleanName = appName.trim().replace(/[\r\n]+/g, ' ');
+  const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+  if (!slug) {
+    throw new Error('[Deployer] deployApp derived an empty slug, refusing to deploy.');
+  }
   const subdomain = `${slug}.utilityhub.com`;
 
   const token = process.env.VERCEL_API_TOKEN || 'mock_token';
@@ -102,7 +109,7 @@ async function deployApp(appName, code, tempDir = null) {
   logger.info(`[Deployer] Vercel returned deployment URL: ${deployedUrl}`);
 
   await saveRoute(slug, subdomain);
-  logger.info(`[Deployer] Successfully mapped ${appName} to ${subdomain}`);
+  logger.info(`[Deployer] Successfully mapped ${cleanName} to ${subdomain}`);
 
   return { slug, subdomain, deployedUrl };
 }

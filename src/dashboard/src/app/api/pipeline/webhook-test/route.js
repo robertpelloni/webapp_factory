@@ -1,26 +1,47 @@
 import { NextResponse } from 'next/server';
-import path from 'path';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST() {
   try {
-    const notifPath = path.resolve(process.cwd(), '../../src/notifications.js');
-    const { sendWebhookAlert } = require(notifPath);
+    const webhookUrl = process.env.FACTORY_WEBHOOK_URL;
+    if (!webhookUrl) {
+      return NextResponse.json({
+        success: true,
+        result: { method: 'mock', status: 'skipped' },
+      });
+    }
 
-    const result = await sendWebhookAlert({
-      type: 'info',
-      title: 'Manual Webhook Test Triggered',
-      message: 'Dashboard user triggered a manual webhook connectivity check.',
-      details: {
-        Source: 'Next.js Unified Dashboard',
-        Timestamp: new Date().toISOString()
-      }
+    const isDiscord = webhookUrl.includes('discord.com');
+    const payload = isDiscord
+      ? {
+          embeds: [
+            {
+              title: '[Factory INFO] Manual Webhook Test Triggered',
+              description:
+                'Dashboard user triggered a manual webhook connectivity check.',
+              color: 0x00ff00,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }
+      : {
+          text: '[Factory INFO] Manual Webhook Test Triggered\nDashboard user triggered a manual webhook connectivity check.',
+        };
+
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
     });
+
+    if (!res.ok) {
+      throw new Error(`Webhook responded with status ${res.status}`);
+    }
 
     return NextResponse.json({
       success: true,
-      result
+      result: { method: isDiscord ? 'discord' : 'slack', status: res.status },
     });
   } catch (error) {
     return NextResponse.json(

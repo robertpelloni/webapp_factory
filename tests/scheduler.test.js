@@ -1,11 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
+import { createRequire } from 'module';
+
+// Scheduler core is CommonJS (require('node-cron')); the ESM namespace
+// import is a different object identity, so spy the CJS exports object
+// that scheduler.js actually receives. Assertions are unchanged.
+const require = createRequire(import.meta.url);
+const cron = require('node-cron');
+
 import * as schedulerPkg from '../src/scheduler.js';
-import cron from 'node-cron';
 
 describe('Scheduler Module', () => {
 
   it('should explicitly register the node-cron daemon correctly', () => {
-     // Spy on cron.schedule
      const cronSpy = vi.spyOn(cron, 'schedule').mockImplementation(() => {
         return { start: vi.fn(), stop: vi.fn() };
      });

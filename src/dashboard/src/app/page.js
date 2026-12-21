@@ -36,6 +36,7 @@ export default function Dashboard() {
   const [triggering, setTriggering] = useState(false);
   const [triggerMsg, setTriggerMsg] = useState('');
   const [copiedSlug, setCopiedSlug] = useState(null);
+  const [copyError, setCopyError] = useState(null);
   const [previewSubdomain, setPreviewSubdomain] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -72,13 +73,9 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    fetch('/api/apps').then(res => res.json()).then(data => setApps(Array.isArray(data) ? data : []));
-    fetch('/api/routes').then(res => res.json()).then(data => setRoutes(Array.isArray(data) ? data : []));
-
-    // Poll logs every 5 seconds
-    const fetchLogs = () => fetch('/api/logs').then(res => res.text()).then(data => setLogs(data));
-    fetchLogs();
-    const interval = setInterval(fetchLogs, 5000);
+    fetchData();
+    // Poll every live endpoint every 5 seconds so pipeline, deployer, SEO, and logs stay consistent.
+    const interval = setInterval(fetchData, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -126,13 +123,32 @@ export default function Dashboard() {
     }
   };
 
-  const copyIframe = (subdomain, slug) => {
+  const copyIframe = async (subdomain, slug) => {
+    const key = slug || subdomain;
     const snippet = `<iframe src="https://${subdomain}" width="100%" height="600px" style="border: none; border-radius: 8px;"></iframe>`;
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(snippet);
+    setCopyError(null);
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(snippet);
+      } else if (typeof document !== 'undefined') {
+        const ta = document.createElement('textarea');
+        ta.value = snippet;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (!ok) throw new Error('copy unavailable');
+      } else {
+        throw new Error('clipboard unavailable');
+      }
+      setCopiedSlug(key);
+      setTimeout(() => setCopiedSlug(null), 3000);
+    } catch {
+      setCopyError(key);
+      setTimeout(() => setCopyError(null), 3000);
     }
-    setCopiedSlug(slug || subdomain);
-    setTimeout(() => setCopiedSlug(null), 3000);
   };
 
   const filteredRoutes = routes.filter(r =>
@@ -154,34 +170,15 @@ export default function Dashboard() {
           <p className="text-muted-foreground text-lg">Monitoring active pipelines, processed utilities, dynamic deployments, and live daemon logs.</p>
         </div>
 
-        {/* Logs Card */}
-        <Card className="w-full border-slate-800 shadow-sm">
-          <CardHeader className="bg-slate-50/50 pb-4 border-b">
-            <div className="flex items-center gap-2">
-               <CardTitle>Daemon Runtime Logs (Tail)</CardTitle>
-               <Tooltip>
-                 <TooltipTrigger><Info className="h-4 w-4 text-slate-400" /></TooltipTrigger>
-                 <TooltipContent>
-                   <p>Live feed of the background factory daemon processes, including Playwright scraping, LLM API generation loops, and Vercel deployments.</p>
-                 </TooltipContent>
-               </Tooltip>
-            </div>
-            <CardDescription>Real-time output from the autonomous orchestration engine.</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-6">
-             <pre className="bg-slate-950 text-green-400 p-4 rounded-md h-64 overflow-y-auto font-mono text-sm whitespace-pre-wrap break-words border shadow-inner">
-                {logs || 'Loading logs...'}
-             </pre>
-          </CardContent>
-        </Card>
-
-          {/* Quick Trigger Controls */}
+        {/* Quick Trigger Controls — primary actions first */}
           <div className="flex flex-wrap items-center gap-3">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   onClick={() => triggerPipeline(false)}
                   disabled={triggering}
+                  aria-label="Run factory cycle (discovery, generation, deployment)"
+                  title={triggering ? "Factory cycle running — wait for completion" : "Run discovery, generation, and deployment now"}
                   className="bg-blue-600 hover:bg-blue-500 text-white font-medium flex items-center gap-1.5 shadow-sm"
                 >
                   <Play className="h-4 w-4 fill-current" />
@@ -198,6 +195,8 @@ export default function Dashboard() {
                 <Button
                   onClick={() => triggerPipeline(true)}
                   disabled={triggering}
+                  aria-label="Dry run factory cycle without deploying"
+                  title={triggering ? "Factory cycle running — wait for completion" : "Test discovery and generation without live deploy"}
                   variant="outline"
                   className="border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 flex items-center gap-1.5"
                 >
@@ -215,6 +214,8 @@ export default function Dashboard() {
                 <Button
                   onClick={triggerTestWebhook}
                   disabled={triggering}
+                  aria-label="Send test webhook alert"
+                  title={triggering ? "Factory cycle running — wait for completion" : "Dispatch a test Discord or Slack alert"}
                   variant="outline"
                   className="border-slate-700 bg-slate-900 hover:bg-slate-800 text-purple-300 flex items-center gap-1.5"
                 >
@@ -233,6 +234,8 @@ export default function Dashboard() {
                   onClick={fetchData}
                   variant="ghost"
                   size="icon"
+                  aria-label="Refresh dashboard data now"
+                  title="Refresh status, routes, backlog, and logs now"
                   className="text-slate-400 hover:text-white hover:bg-slate-800"
                 >
                   <RefreshCw className="h-4 w-4" />
@@ -243,7 +246,6 @@ export default function Dashboard() {
               </TooltipContent>
             </Tooltip>
           </div>
-        </header>
 
         {triggerMsg && (
           <div className="p-3 bg-blue-950/60 border border-blue-800/80 rounded-md text-sm text-blue-300 flex items-center justify-between">
@@ -260,6 +262,7 @@ export default function Dashboard() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search deployed utilities or backlog by name or slug..."
+            aria-label="Search deployed utilities or backlog"
             className="bg-transparent border-0 text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none w-full"
           />
           {searchQuery && (
@@ -322,13 +325,13 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="flex items-baseline justify-between">
-                <div className="text-2xl font-bold text-cyan-400">{seoStatus?.urlCount ?? routes.length}</div>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 font-mono">
-                  Sitemap OK
+                <div className="text-2xl font-bold text-cyan-400">{seoStatus ? seoStatus.urlCount : '—'}</div>
+                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded border font-mono ${seoStatus ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/20' : 'bg-slate-500/10 text-slate-400 border-slate-500/20'}`}>
+                  {seoStatus ? 'Sitemap OK' : 'Unknown'}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-1">
-                {seoStatus?.indexingMode || 'Mock Ping'}
+                {seoStatus?.indexingMode || 'Unknown — API returned null'}
               </p>
             </CardContent>
           </Card>
@@ -341,8 +344,12 @@ export default function Dashboard() {
               <Activity className="h-4 w-4 text-emerald-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-emerald-400">Active</div>
-              <p className="text-xs text-slate-400 mt-1">Node cron: Every 6 hours</p>
+              <div className={`text-2xl font-bold ${status ? (status.daemonOnline ? 'text-emerald-400' : 'text-red-400') : 'text-slate-400'}`}>
+                {status ? (status.daemonOnline ? 'Active' : 'Stopped') : 'Unknown'}
+              </div>
+              <p className="text-xs text-slate-400 mt-1">
+                {status ? `Node cron: ${status.cronScheduled ? 'Scheduled' : 'Not scheduled'} · Every 6 hours` : 'Status unavailable — API returned null'}
+              </p>
             </CardContent>
           </Card>
 
@@ -355,33 +362,12 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-white">
-                {status?.memoryUsageMB ? `${status.memoryUsageMB} MB` : 'Optimal'}
+                {status?.memoryUsageMB ? `${status.memoryUsageMB} MB` : 'Unknown'}
               </div>
-              <CardDescription>Apps currently ingested into the database.</CardDescription>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[100px]">ID</TableHead>
-                    <TableHead>Target App Name</TableHead>
-                    <TableHead className="text-right">Processed Timestamp</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {apps.length === 0 ? (
-                      <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-8">No applications processed yet.</TableCell></TableRow>
-                  ) : (
-                      apps.map(app => (
-                          <TableRow key={app.id}>
-                              <TableCell className="font-medium">{app.id}</TableCell>
-                              <TableCell>{app.app_name}</TableCell>
-                              <TableCell className="text-right text-slate-500">{new Date(app.processed_at).toLocaleString()}</TableCell>
-                          </TableRow>
-                      ))
-                  )}
-                </TableBody>
-              </Table>
+              <p className="text-xs text-slate-400 mt-1">
+                {status ? `Uptime ${Math.floor((status.uptimeSeconds || 0) / 60)}m · ${status.nodeVersion || ''} · ${status.hostname || ''}`.trim() : 'Status unavailable — API returned null'}
+              </p>
+              <CardDescription>Host resources for the factory daemon (backlog lives in its own section below).</CardDescription>
             </CardContent>
           </Card>
 
@@ -501,13 +487,22 @@ export default function Dashboard() {
                           </button>
                           <button
                             onClick={() => copyIframe(route.subdomain, route.slug)}
+                            aria-label={copyError === route.slug ? 'Copy failed — clipboard unavailable' : 'Copy iframe embed snippet'}
+                            title={copyError === route.slug ? 'Copy failed — clipboard unavailable, copy manually' : 'Copy iframe embed snippet'}
                             className={`text-xs inline-flex items-center gap-1.5 py-1.5 px-3 rounded-md transition-all font-medium border ${
-                              copiedSlug === route.slug
+                              copyError === route.slug
+                                ? 'bg-red-600/20 text-red-300 border-red-500/40'
+                                : copiedSlug === route.slug
                                 ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
                                 : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
                             }`}
                           >
-                            {copiedSlug === route.slug ? (
+                            {copyError === route.slug ? (
+                              <>
+                                <X className="h-3.5 w-3.5 text-red-400" />
+                                Copy failed
+                              </>
+                            ) : copiedSlug === route.slug ? (
                               <>
                                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                                 Copied!
@@ -538,6 +533,8 @@ export default function Dashboard() {
                   </div>
                   <button
                     onClick={() => setPreviewSubdomain(null)}
+                    aria-label="Close sandbox preview"
+                    title="Close sandbox preview"
                     className="text-slate-400 hover:text-white p-1 hover:bg-slate-800 rounded"
                   >
                     <X className="h-4 w-4" />
@@ -632,11 +629,11 @@ export default function Dashboard() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <span className="text-xs text-slate-400 font-mono">Live Stream</span>
+                <span className="text-xs text-slate-400 font-mono">Polls every 5s</span>
               </div>
             </div>
             <CardDescription className="text-slate-400">
-              Real-time terminal execution output and error tracking.
+              Near real-time terminal execution output and error tracking (polls every 5 seconds).
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">

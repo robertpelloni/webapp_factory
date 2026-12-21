@@ -6,7 +6,12 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const sitemapPath = path.resolve(process.cwd(), '../../src/seo/sitemap.xml');
+    // Resolve sitemap.xml flexibly whether cwd is repo root or src/dashboard
+    const sitemapCandidates = [
+      path.resolve(process.cwd(), 'src/seo/sitemap.xml'),
+      path.resolve(process.cwd(), '../../src/seo/sitemap.xml'),
+    ];
+    const sitemapPath = sitemapCandidates.find((p) => fs.existsSync(p)) || sitemapCandidates[0];
     let urls = [];
     let sitemapExists = false;
 
@@ -19,7 +24,12 @@ export async function GET() {
       }
     }
 
-    const gcpCredentialsPath = path.resolve(process.cwd(), '../../gcp-service-account.json');
+    // Resolve GCP credentials flexibly whether cwd is repo root or src/dashboard
+    const gcpCandidates = [
+      path.resolve(process.cwd(), 'gcp-service-account.json'),
+      path.resolve(process.cwd(), '../../gcp-service-account.json'),
+    ];
+    const gcpCredentialsPath = gcpCandidates.find((p) => fs.existsSync(p)) || gcpCandidates[0];
     const hasGcpCredentials = fs.existsSync(gcpCredentialsPath);
 
     return NextResponse.json({

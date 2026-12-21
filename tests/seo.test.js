@@ -1,31 +1,42 @@
-const { generateMetadata, updateSitemap, triggerIndexing } = require('../src/seo/index');
-const fs = require('fs');
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import * as seoPkg from '../src/seo/index.js';
+import fs from 'fs';
+import path from 'path';
 
-async function test() {
-  const meta = generateMetadata("Percentage Calculator", "Math");
-  if (!meta.includes("<title>Percentage Calculator")) {
-    console.error("Meta generation failed");
-    process.exit(1);
+const sitemapPath = path.resolve(process.cwd(), 'src/seo/sitemap.xml');
+const mockCredsPath = path.resolve(process.cwd(), 'gcp-service-account.json');
+const testSubdomain = 'vitest-seo.utilityhub.com';
+const batchSubdomain = 'vitest-seo-batch.utilityhub.com';
+
+let sitemapSnapshot = null;
+
+// updateSitemap writes to the committed sitemap file, so snapshot it and
+// restore afterwards to avoid polluting the repo with test entries.
+beforeAll(() => {
+  if (fs.existsSync(sitemapPath)) {
+    sitemapSnapshot = fs.readFileSync(sitemapPath, 'utf8');
   }
+  if (fs.existsSync(mockCredsPath)) {
+    fs.unlinkSync(mockCredsPath);
+  }
+});
 
-  const sitemapPath = 'src/seo/sitemap.xml';
-  if (fs.existsSync(sitemapPath)) fs.unlinkSync(sitemapPath);
+afterAll(() => {
+  if (sitemapSnapshot !== null) {
+    fs.writeFileSync(sitemapPath, sitemapSnapshot);
+  }
+  if (fs.existsSync(mockCredsPath)) {
+    fs.unlinkSync(mockCredsPath);
+  }
+});
 
-  updateSitemap('test.utilityhub.com');
-  const sitemapContent = fs.readFileSync(sitemapPath, 'utf8');
+describe('SEO Engine', () => {
 
-    // Clean up temporary credentials file if we created one
-    if (tempCredsCreated && fs.existsSync(mockCredsPath)) {
-      fs.unlinkSync(mockCredsPath);
-      tempCredsCreated = false;
-    }
+  it('should generate metadata containing the app name and category', () => {
+    const meta = seoPkg.generateMetadata('Percentage Calculator', 'Math');
+    expect(meta).toContain('<title>Percentage Calculator');
+    expect(meta).toContain('Math');
   });
-
-  const indexed = await triggerIndexing('test.utilityhub.com');
-  if (!indexed) {
-      console.error("Indexing trigger failed");
-      process.exit(1);
-  }
 
   it('should generate google verification meta tag when token is present', () => {
     const meta = seoPkg.generateGoogleVerificationMeta('mock-verification-token-123');
@@ -51,11 +62,11 @@ async function test() {
 
   it('should update sitemap without duplicates', () => {
     // Initial update
-    let content = seoPkg.updateSitemap(testSubdomain);
+    const content = seoPkg.updateSitemap(testSubdomain);
     expect(content).toContain(`https://${testSubdomain}`);
 
     // Attempt duplicate update
-    let newContent = seoPkg.updateSitemap(testSubdomain);
+    const newContent = seoPkg.updateSitemap(testSubdomain);
 
     // Check that there is only one occurrence
     const matches = newContent.match(new RegExp(`https://${testSubdomain}`, 'g'));
@@ -63,7 +74,7 @@ async function test() {
   });
 
   it('should fallback to mock indexing when GCP credentials are missing', async () => {
-    // Ensure we don't accidentally have a fake creds file during this test
+    // Ensure we don't accidentally have a creds file during this test
     if (fs.existsSync(mockCredsPath)) fs.unlinkSync(mockCredsPath);
     const result = await seoPkg.triggerIndexing(testSubdomain);
     expect(result.success).toBe(true);
@@ -71,22 +82,24 @@ async function test() {
   });
 
   it('should support batch indexing triggers', async () => {
-    const results = await seoPkg.batchTriggerIndexing([testSubdomain, 'sub2.utilityhub.com']);
+    if (fs.existsSync(mockCredsPath)) fs.unlinkSync(mockCredsPath);
+    const results = await seoPkg.batchTriggerIndexing([testSubdomain, batchSubdomain]);
     expect(results).toHaveLength(2);
     expect(results[0].subdomain).toBe(testSubdomain);
     expect(results[0].success).toBe(true);
   });
 
   it('should safely catch and return failure if invalid GCP credentials are provided to Google API', async () => {
-    // Create a temporary, invalid credentials file to force the API to throw an auth error
-    fs.writeFileSync(mockCredsPath, JSON.stringify({ type: "service_account", invalid: "mock_data" }));
-    tempCredsCreated = true;
+    // Create a temporary, invalid credentials file to force the API path to fail
+    fs.writeFileSync(mockCredsPath, JSON.stringify({ type: 'service_account', invalid: 'mock_data' }));
 
-    const result = await seoPkg.triggerIndexing(testSubdomain);
+    try {
+      const result = await seoPkg.triggerIndexing(testSubdomain);
 
-    expect(result.success).toBe(false);
-    expect(result.error).toBeDefined();
-
-    // Cleanup happens in afterEach
+      expect(result.success).toBe(false);
+      expect(result.error).toBeDefined();
+    } finally {
+      if (fs.existsSync(mockCredsPath)) fs.unlinkSync(mockCredsPath);
+    }
   });
 });

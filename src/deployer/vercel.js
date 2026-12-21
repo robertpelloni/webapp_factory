@@ -149,7 +149,6 @@ async function getDeploymentStatus(deploymentId, token) {
 
 module.exports = {
   createVercelProject,
-  assignDomainToProject,
   deployToVercel,
   verifyProjectDomain,
   getDeploymentStatus

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import sqlite3 from 'sqlite3';
+import fs from 'fs';
 import path from 'path';
 
 export const dynamic = 'force-dynamic';
@@ -7,7 +8,13 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const isTokenConfigured = !!process.env.VERCEL_API_TOKEN && process.env.VERCEL_API_TOKEN !== 'mock_token';
-    const dbPath = path.resolve(process.cwd(), '../deployer/routes.db');
+    // Resolve routes.db flexibly whether cwd is repo root or src/dashboard
+    const dbCandidates = [
+      path.resolve(process.cwd(), 'src/deployer/routes.db'),
+      path.resolve(process.cwd(), '../../src/deployer/routes.db'),
+      path.resolve(process.cwd(), '../deployer/routes.db'),
+    ];
+    const dbPath = dbCandidates.find((p) => fs.existsSync(p)) || dbCandidates[0];
 
     let routesCount = 0;
     try {

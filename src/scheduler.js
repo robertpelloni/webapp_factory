@@ -19,28 +19,31 @@ async function runFactoryCycle(isDryRun = false) {
     logger.info(`[Factory] Discovered ${apps.length} new apps to process.`);
 
     for (const app of apps) {
-      logger.info(`\n--- Processing: ${app.name} ---`);
+      const safeAppName = (app && typeof app.name === 'string' && app.name.trim()) ? app.name.trim().replace(/[\r\n]+/g, ' ') : 'Untitled App';
+      const safeCategory = (app && typeof app.category === 'string' && app.category.trim()) ? app.category.trim().replace(/[\r\n]+/g, ' ') : 'Utilities';
+      logger.info(`\n--- Processing: ${safeAppName} ---`);
 
       const spec = await generateSpec(app);
       if (!spec) {
-        logger.error(`[Factory] Failed to generate spec for ${app.name}. Skipping.`);
+        logger.error(`[Factory] Failed to generate spec for ${safeAppName}. Skipping.`);
         await sendWebhookAlert({
           type: 'warn',
           title: 'Spec Generation Failed',
-          message: `Unable to generate architectural spec for app: ${app.name}`,
-          details: { app: app.name, category: app.category || 'Utilities' }
+          message: `Unable to generate architectural spec for app: ${safeAppName}`,
+          details: { app: safeAppName, category: safeCategory }
         });
         continue;
       }
 
       const code = await generateCode(spec);
       if (!code) {
-        logger.error(`[Factory] Failed to generate code for ${app.name}. Skipping.`);
+        const safeSpecName = (spec && typeof spec.app_name === 'string' && spec.app_name.trim()) ? spec.app_name.trim().replace(/[\r\n]+/g, ' ') : 'Untitled Widget';
+        logger.error(`[Factory] Failed to generate code for ${safeAppName}. Skipping.`);
         await sendWebhookAlert({
           type: 'warn',
           title: 'Code Generation Failed',
-          message: `Unable to synthesize widget code for spec: ${spec.app_name}`,
-          details: { app: app.name }
+          message: `Unable to synthesize widget code for spec: ${safeSpecName}`,
+          details: { app: safeAppName }
         });
         continue;
       }
@@ -52,29 +55,37 @@ async function runFactoryCycle(isDryRun = false) {
 
       const healingResult = await runHealingLoop(code);
       if (!healingResult.success) {
-        logger.error(`[Factory] Code failed healing loop for ${app.name}. Skipping deploy.`);
+        logger.error(`[Factory] Code failed healing loop for ${safeAppName}. Skipping deploy.`);
         await sendWebhookAlert({
           type: 'error',
           title: 'Self-Healing Loop Failure',
-          message: `Widget code failed healing attempts for app: ${app.name}`,
-          details: { app: app.name, attempts: healingResult.attempts, error: healingResult.error || 'Syntax validation failed' }
+          message: `Widget code failed healing attempts for app: ${safeAppName}`,
+          details: { app: safeAppName, attempts: healingResult.attempts, error: healingResult.error || 'Syntax validation failed' }
         });
         continue;
       }
 
-      const deployResult = await deployApp(app.name, healingResult.code, healingResult.tempDir);
+      const deployResult = await deployApp(safeAppName, healingResult.code, healingResult.tempDir);
 
-      const meta = generateMetadata(app.name, app.category || 'Utilities');
+      const meta = generateMetadata(safeAppName, safeCategory);
       logger.info(`[Factory] Generated Meta Tags:\n${meta}`);
 
       updateSitemap(deployResult.subdomain);
 
-      logger.info(`[Factory] Successfully completed pipeline for: ${app.name}`);
+      try {
+        const widgetDocs = await generateWidgetDocs(spec, healingResult.code, null);
+        const docsPath = saveDocs(safeAppName, widgetDocs);
+        logger.info(`[Factory] Saved widget docs to ${docsPath} for: ${safeAppName}`);
+      } catch (docsErr) {
+        logger.warn(`[Factory] Docs generation failed for ${safeAppName}: ${docsErr.message}`);
+      }
+
+      logger.info(`[Factory] Successfully completed pipeline for: ${safeAppName}`);
       await sendWebhookAlert({
         type: 'info',
         title: 'New Utility Deployed',
-        message: `Successfully generated and deployed ${app.name} to https://${deployResult.subdomain}`,
-        details: { app: app.name, subdomain: deployResult.subdomain }
+        message: `Successfully generated and deployed ${safeAppName} to https://${deployResult.subdomain}`,
+        details: { app: safeAppName, subdomain: deployResult.subdomain }
       });
     }
 

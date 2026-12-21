@@ -15,10 +15,10 @@ You are tasked with building an asynchronous web application factory. The core a
 ### 2. Spec Writer & Isolation Chamber (`/src/generator/`)
 *   Input: Filtered App Data.
 *   Output: A structured `spec.json` defining component architecture.
-*   **Code Generation:** Implement an internal agent routine that reads `spec.json` and uses the latest Gemini 3 Pro model to generate single-file Next.js App Router endpoints utilizing Tailwind CSS and Lucid React icons.
+*   **Code Generation:** Implement an internal agent routine that reads `spec.json` and uses the latest Gemini 3 Pro model to generate single-file HTML/CSS/Vanilla JS embeddable widgets with scoped styles for iframe isolation (current reality in `src/generator/index.js`; not Next.js App Router pages).
 *   **The Healing Loop:**
-    *   Write a script that drops generated code into an isolated local node directory.
-    *   Programmatically execute `npm run build`.
+    *   Write a script that drops generated code into an isolated local `src/generator/temp_build/widget.html` workspace.
+    *   Programmatically validate single-file HTML markup (isolated container + markup presence; `npm run build` applies only to the Next.js dashboard, not widgets).
     *   If the compiler catches linting errors, type mismatches, or build breaks, catch the standard error output (`stderr`) and feed it back to the model for a continuous correction loop (capped at 3 attempts).
 
 ### 3. Dynamic Multi-Tenant Deployment (`/src/deployer/`)

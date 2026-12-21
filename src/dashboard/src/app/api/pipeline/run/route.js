@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 import { spawn } from 'child_process';
+import fs from 'fs';
 import path from 'path';
 
 export async function POST(request) {
@@ -12,8 +13,13 @@ export async function POST(request) {
     }
 
     const isDryRun = !!body.dryRun;
-    const projectRoot = path.resolve(process.cwd(), '../../');
-    const indexPath = path.resolve(projectRoot, 'index.js');
+    // Resolve index.js flexibly whether cwd is repo root or src/dashboard
+    const indexCandidates = [
+      path.resolve(process.cwd(), 'index.js'),
+      path.resolve(process.cwd(), '../../index.js'),
+    ];
+    const indexPath = indexCandidates.find((p) => fs.existsSync(p)) || indexCandidates[0];
+    const projectRoot = path.dirname(indexPath);
 
     const args = [indexPath];
     if (isDryRun) {
