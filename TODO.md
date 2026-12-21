@@ -42,3 +42,13 @@
 - [x] P2 fail-open/closed inconsistency: unified to single keyword-heuristic fail-open policy in `src/discovery/index.js` (no-key + Gemini-error both use `keywordFeasible` + `feasibilityFallbackCount` metric; runner verify still blocked).
 - [x] P2 arch drift note: `AGENTS.md` updated to single-file HTML widget healing reality (runner verify still blocked).
 - [x] P1 consolidation part 2: removed apps table nested in Host Memory card in `src/dashboard/src/app/page.js` (now uptime/memory/hostname; backlog lives in its own section; runner verify still blocked).
+- [x] P1 consolidation part 3: removed duplicate light routes table in `src/dashboard/src/app/page.js` (single dark embed table remains with Preview/Copy/sandbox; runner verify still blocked).
+- [ ] Runner gates still blocked (no shell): `npm test`, `build:dashboard`, tray `--status`, Edge crawl, Muse sweep, commit/push.
+## Verification Ledger — 2026-12-21 loop `/loop 29m` (RED, NO commit/push)
+- **verified** GREEN: `build:dashboard` exit 0 (9 routes: `/`, 8 APIs); `tray --status` STOPPED, both DBs exist, `factory.log` 101.12 KB; CDP `:9222` reachable with generic `Muse` tab + `:3000` Omnifeed tabs, no factory tab, no tabs closed; `:3000`/`:3001` refused (no server running).
+- **verified** RED: `npm test` run A 34/40 (6 failed, incl. `embed.test.js` 5s + `injection-sandbox` 30s Playwright timeouts); run B 37/40 (3 failed: `e2e`, `embed-integration` Chromium, `staging-deployment`). Flaky set rotates across untouched browser/network paths; Tier-1 guard suites pass. Per autonomy ladder (1 red = stop): NO commit/push, no deploys.
+- **unknown/blocked**: hydrated Edge route crawl (no local server; `web_fetch` is SSR-only); Muse.ai debate sweep (account action, no unilateral path).
+## Verification Ledger — 2026-12-21 hermetic-gate fix (ALL GREEN, commit+push)
+- **verified** GREEN: `npm test` 40/40, 17 files, 28.6s (exit 0). Fix: `tests/setup.js` clears ambient `GEMINI_API_KEY`/`VERCEL_API_TOKEN`/`DATABASE_URL`/`FACTORY_WEBHOOK_URL` (mock-mode contract, registered via `setupFiles`); 30s→60s timeouts for slow-env browser suites (`injection-sandbox`, `embed-integration`, `dashboard`) and 1000-write load tests (measured 24s trivial Chromium open/close; assertions unchanged).
+- **verified** GREEN: `build:dashboard` exit 0 (9 routes); `tray --status` STOPPED, both DBs exist, log 138.06 KB.
+- **verified** GREEN: dashboard `:3001` crawl — `/`, 5 APIs, logs tail all 200s (`status` truthful offline/not-scheduled, apps 12, routes 5, SEO mock fallback, deployer mock); CDP `:9222` reachable, generic `Muse` tab, no factory tab, nothing closed. `webhook-test` POST not triggered this pass; Muse.ai sweep blocked (account action).

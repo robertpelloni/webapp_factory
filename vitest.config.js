@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    setupFiles: ['tests/setup.js'],
     // NOTE: tests/deployer, discovery, generator, scraper, and vercel are intentionally
     // excluded here. They are legacy plain-node scripts (top-level test() + process.exit,
     // CommonJS require, live Playwright/network or real DB-file side effects) — running them

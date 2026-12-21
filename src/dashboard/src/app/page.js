@@ -371,50 +371,6 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Routes Table */}
-          <Card className="shadow-sm">
-            <CardHeader className="bg-slate-50/50 border-b pb-4">
-               <div className="flex items-center gap-2">
-                 <CardTitle>Active Subdomain Deployments</CardTitle>
-                 <Tooltip>
-                   <TooltipTrigger><Info className="h-4 w-4 text-slate-400" /></TooltipTrigger>
-                   <TooltipContent>
-                     <p>Live web URLs dynamically provisioned via the Vercel API. Click the link to view the generated Vanilla JS utility.</p>
-                   </TooltipContent>
-                 </Tooltip>
-              </div>
-              <CardDescription>Currently hosted generated utilities.</CardDescription>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[100px]">Project ID</TableHead>
-                    <TableHead>Project Slug</TableHead>
-                    <TableHead className="text-right">Live Subdomain Route</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                   {routes.length === 0 ? (
-                      <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-8">No active routes found.</TableCell></TableRow>
-                  ) : (
-                      routes.map(route => (
-                          <TableRow key={route.id}>
-                              <TableCell className="font-medium">{route.id}</TableCell>
-                              <TableCell>{route.slug}</TableCell>
-                              <TableCell className="text-right">
-                                  <a href={`https://${route.subdomain}`} target="_blank" rel="noreferrer" className="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1">
-                                      {route.subdomain}
-                                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-external-link"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-                                  </a>
-                              </TableCell>
-                          </TableRow>
-                      ))
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
         </div>
 
         {/* Highest-Value Primary Section: Live Deployments & Embed Snippets */}

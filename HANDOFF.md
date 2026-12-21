@@ -1,5 +1,25 @@
 # Session Handoff Summary (v4.3.0)
 
+## Loop pass 2026-12-21 hermetic-gate fix — ALL GREEN, commit+push
+- Root cause: ambient `GEMINI_API_KEY` (len 53) forced live-network LLM calls in tests; slow-env Chromium (24s trivial open/close) + 1000-write SQLite suites exceeded 5s/30s defaults. Fix (assertions unchanged): `tests/setup.js` hermetic mock env via `setupFiles`; 60s timeouts for `injection-sandbox`, `embed-integration`, `dashboard`, `load` suites.
+- `npm test` 40/40, 17 files, 28.6s (**verified**, exit 0); `build:dashboard` GREEN (**verified**); `tray --status` GREEN (**verified**: STOPPED, both DBs, 138.06 KB log).
+- Dashboard `:3001` crawl (**verified** 200s): `/`, `pipeline/status` (offline/not-scheduled truthful, routes 5, apps 12), `apps` (12), `routes` (5), `seo` (mock fallback), `deployer/status` (mock), `logs?lines=5` (live tail). CDP `:9222` **verified** (generic `Muse` tab, no factory tab, nothing closed). `webhook-test` POST not triggered; Muse.ai sweep blocked (account action).
+- Docs synced without version bump (`VERSION.md` stays `4.3.0`). Secrets: presence/length only, no values touched.
+
+## Loop pass 2026-12-21 `/loop 29m` — gates RED, no commit/push
+- `git fetch`: no `origin/main` ahead (one new dependabot branch only); tree holds deliberate 5-file Phase-11 set + ~90 untracked fleet-cycle files left untouched; submodules checked out.
+- `npm test` RED (**verified**): run A 34/40 (6 failed, incl. `embed.test.js` 5s + `injection-sandbox` 30s Playwright timeouts); run B 37/40 (3 failed: `e2e`, `embed-integration` Chromium, `staging-deployment`). Rotating flaky set in untouched browser/network paths; Tier-1 guard suites pass. Per autonomy ladder: NO commit/push, no deploys.
+- `build:dashboard` GREEN (**verified**, exit 0, 9 routes); `tray --status` GREEN (**verified**: STOPPED, both DBs exist, `factory.log` 101.12 KB).
+- Edge CDP `:9222` **verified** reachable: generic `Muse` tab + `:3000` Omnifeed tabs, no factory tab, nothing closed. `:3000`/`:3001` refused (**verified**, no server). Hydrated crawl not possible via `web_fetch` (SSR-only). Muse.ai sweep not executed (account action, no unilateral path).
+- Docs synced without version bump (`VERSION.md` stays `4.3.0`): `TODO.md`, `ROADMAP.md`, `HANDOFF.md` (this entry), `CHANGELOG.md` ledger line. Secrets: no values touched (locations only, none found).
+
+## Loop pass 2026-12-21 consolidation file-fix (no shell, uncommitted)
+- Removed duplicate light routes table in `src/dashboard/src/app/page.js`; grid now holds 5 metric cards only, single dark embed table keeps Preview/Copy/sandbox drawer; **reported** by source read, runner verify blocked.
+- Route manifest by source **reported**: `/` page + `layout`, APIs `apps`, `routes`, `seo`, `logs`, `pipeline/status`, `pipeline/run`, `pipeline/webhook-test`, `deployer/status`; backend `verifyProjectDomain`, `getDeploymentStatus`, `updateSitemap`, `generateRobotsTxt`, verification meta.
+- CDP `:9222` **verified** reachable via `web_fetch` with `Muse` tab present, no factory tab; `127.0.0.1:3000`/`:3001` refused via `web_fetch` (**unknown**/not running); Muse thread sweep not executed (account action).
+- Secrets: live-key regex 0 matches across 347 files (**verified** no live keys); key-name hits are references only. Gap audit: no new unfinished logic beyond GSC live JSON + WS/SSE (**proposed**).
+- Docs synced without version bump (`VERSION.md` stays `4.3.0`): `ROADMAP.md`, `TODO.md`, `CHANGELOG.md`, this entry. Per autonomy ladder: NO commit/push, no deploys.
+
 ## Loop pass 2026-12-21 Phase-11 hardening (file-tools only, shell blocked, uncommitted)
 - Unified `src/discovery/index.js` feasibility to single keyword-heuristic fail-open policy: no-key + Gemini-error both use `keywordFeasible()` + `feasibilityFallbackCount` metric (exports added); **reported** by source edit, runner verify blocked.
 - Synced `AGENTS.md` code-gen/healing wording to single-file HTML widget reality (`temp_build/widget.html` validation; `npm run build` dashboard-only); **reported**.

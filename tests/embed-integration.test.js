@@ -10,7 +10,7 @@ describe('Widget Embed Playwright Integration Test (Cross-Browser Matrix)', () =
   ];
 
   for (const { name, launcher } of browsersToTest) {
-    it(`should physically embed the widget and verify no CSS/DOM bleed in ${name}`, { timeout: 30000 }, async () => {
+    it(`should physically embed the widget and verify no CSS/DOM bleed in ${name}`, { timeout: 60000 }, async () => {
       // 1. Generate Widget
       const targetApp = { name: 'Playwright Embed Test', category: 'Testing', description: 'Test widget for real DOM embed conflicts.' };
       const spec = await generatorPkg.generateSpec(targetApp);

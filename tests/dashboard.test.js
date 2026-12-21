@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 
 describe('Next.js Dashboard Interactive UI (Playwright Sandbox)', () => {
 
-  it('should process simulated clipboard clicks for iframe snippets', { timeout: 30000 }, async () => {
+  it('should process simulated clipboard clicks for iframe snippets', { timeout: 60000 }, async () => {
     // Note: In a full CI pipeline, we would boot Next.js on localhost:3000.
     // To ensure speed and reliability in this unit-test context without heavy Next.js boot times,
     // we use a localized DOM evaluation to test the exact clipboard logic that page.js utilizes.

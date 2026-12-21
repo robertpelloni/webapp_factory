@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 
 describe('Widget Sandbox: Dynamic Injection & Event Binding Resilience', () => {
 
-  it('should safely process dynamic postMessage injection without breaking internal event bindings', { timeout: 30000 }, async () => {
+  it('should safely process dynamic postMessage injection without breaking internal event bindings', { timeout: 60000 }, async () => {
 
     // We simulate the output of a generated widget designed to receive dynamic config data via postMessage.
     // The widget inherently must use safe try/catch event listeners.
