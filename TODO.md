@@ -183,3 +183,7 @@
 - **unknown/blocked**: Muse.ai internal-browser sweep NOT dispatched (account action — paste-ready brief kept in `HANDOFF.md`). Per ladder: commit/push docs only, no deploys, no sends. `VERSION.md` stays `4.3.0`.
 ## Verification Ledger — 2026-12-22 Muse.ai locate (NO dispatch, commit/push)
 - **verified**: CDP `:9222` `/json/list` re-checked read-only — no project Muse side-chat tab present (frontend `:5190`, Downloads, Omnifeed-type tabs only; nothing closed). Posting the sweep brief would be an external send under Robert's account: blocked per ladder (needs 2-model unanimous pass + his action). Paste-ready brief stays in `HANDOFF.md`; cross-verification runs when he pastes it back with Muse's reply. `VERSION.md` stays `4.3.0`.
+## Verification Ledger — 2026-12-22 loop `/loop 29m` full close-out (gates GREEN, commit/push)
+- **verified** GREEN: `npm test` 40/40 (17 files, 100.65s); `build:dashboard` GREEN (9 routes `/` + 8 APIs); `tray --status` GREEN (STOPPED, both DBs exist, 175.55 KB log).
+- **verified**: hydrated `:3101` 7/7 GET 200s + edge inputs `lines=abc`/`999999` 200 + POST `webhook-test` 200 mock/skipped (zero send); CDP `:9222` Edg/159 re-verified, `:3101` freed by PID stop; Tier-1/Tier-2 intact; `AIza` 0 matches; no source edits.
+- **unknown/blocked**: POST `pipeline/run` (cycle-spawn refused, needs consensus); client-JS console; Muse.ai sweep (account action). `VERSION.md` stays `4.3.0`.
