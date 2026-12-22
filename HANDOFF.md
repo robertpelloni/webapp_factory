@@ -14,6 +14,10 @@
 - **verified**: CDP console/network audit CLEAN (own tab, Runtime+Log+Network, 7/7 `:3101` routes hydrated, 0 errors across all four signal kinds; tab closed, user tabs untouched). POST `webhook-test` mock/skipped (zero send). POST `pipeline/run` dry-run end-to-end (PID 2500, exited cleanly, deploy/SEO skipped, ambient 401s fail open). Server + probes cleaned up; `VERSION.md` stays `4.3.0`.
 - **Muse.ai sweep brief (paste-ready, NOT dispatched — needs Robert's account action):** in the Muse.ai side chat for this project, post: `Open http://127.0.0.1:3101 in your internal browser (start it with: npm run start:dashboard -- -p 3101). Crawl / plus /api/apps, /api/routes, /api/seo, /api/logs?lines=5, /api/pipeline/status, /api/deployer/status; POST /api/pipeline/webhook-test {} and POST /api/pipeline/run {"dryRun":true} with [QA-AUDIT-TEST] payloads. Report verbatim console errors, failed requests, and UX defects; do NOT trigger live (non-dry-run) cycles, billing, or credentialed sends. Local CDP leg already verified CLEAN.` Cross-verify any Muse-reported defect against the local CDP audit before fixing.
 
+## Loop pass 2026-12-22 Muse.ai locate — NO dispatch, docs push
+- **verified**: CDP locate re-run read-only — no project side-chat tab in the current snapshot, nothing closed. The post/poll steps stay with Robert: sending the brief under his account is an external send, blocked per ladder without 2-model consensus and his action.
+- To close the leg: open Muse.ai, paste the brief above, then paste Muse's reply back here — I'll cross-verify each reported defect against the clean local audit and fix or refute them one by one.
+
 ## Loop pass 2026-12-22 P1 source re-verify — NO commit/push
 - **verified**: P1 mock-offline + honest-healing present by source (`index.js:106-128` inline mock, 0 CDN/API `fetch`; `:205-211` marker-to-`/* fixed */` repair + honest fail); e2e/staging/generator-offline contracts hold by source reasoning.
 - **unknown/blocked**: runner proof (`npm test`), build, tray, git sync, CDP crawl, Muse.ai sweep (shell fails closed). Needs unsandboxed run before any commit/push. `VERSION.md` stays `4.3.0`.
