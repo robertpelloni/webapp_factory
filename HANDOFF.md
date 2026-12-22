@@ -1,5 +1,65 @@
 # Session Handoff Summary (v4.3.0)
 
+## Loop pass 2026-12-22 `/loop 29m` runner re-probe REVERTS P1 — gates GREEN, commit/push
+- **verified** RED then GREEN: offline mock ran `npm test` 41/42 (`dynamic-data` try/catch — mock dropped the `console.log(Weather...)` injection hook + baseline `fetch`); reverted `src/generator/index.js` + `vitest.config.js` to HEAD per existing-test-wins; re-run `npm test` 40/40 (17 files, 32.8s), `build:dashboard` GREEN (9 routes), tray win32 `tasklist` path exercised.
+- **verified**: CDP `:9222` `/json/version` 200 Edg/159.0.4402.70 + `/json/list` 200 (no factory tab, nothing closed); `AIza` 0 matches in `src`/`tests`; submodules pinned (platforms/scrapingant/shadcn-ui checked out).
+- **unknown/blocked**: hydrated factory crawl (no server); Muse.ai sweep NOT dispatched (account action, needs 2-model consensus). Offline mock + `generator-offline` suite stay **proposed** as joint test+code change; `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 P1 source re-verify — NO commit/push
+- **verified**: P1 mock-offline + honest-healing present by source (`index.js:106-128` inline mock, 0 CDN/API `fetch`; `:205-211` marker-to-`/* fixed */` repair + honest fail); e2e/staging/generator-offline contracts hold by source reasoning.
+- **unknown/blocked**: runner proof (`npm test`), build, tray, git sync, CDP crawl, Muse.ai sweep (shell fails closed). Needs unsandboxed run before any commit/push. `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 file-tools gap closure — NO commit/push
+- **verified**: `vitest.config.js` includes 18 suites (`tests/setup.js` mock-mode); 40 static `it` call sites counted by source (truthfulness 6, seo 8, notifications 5, tray-status 3, generator-offline 2, load 2, dashboard-api 2, docs 2, rest 1 each); 42 runtime via `embed-integration` ×3 browsers; 5 legacy scripts excluded by design.
+- **verified**: 8 API routes by source (6 GET `apps`/`routes`/`seo`/`logs`/`pipeline/status`/`deployer/status` + 2 POST `pipeline/run`/`webhook-test`); PID signal-0 probe, logs `lines` bound 2000, deployer `mock_token` flag all intact.
+- **reported**: 15/31/40-of-40 claims stale (predate the +11 tests); `DEPLOY.md` reconciled to 18/40/42, `TODO.md`/`ROADMAP.md` ledgers appended.
+- **unknown/blocked**: `npm test`/`build`/`tray`/`git`/hydrated crawl/Muse.ai sweep (no shell retry). Per autonomy ladder: NO commit/push, no deploys. `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 `/loop 29m` shell-down file-tools + fresh CDP — NO commit/push
+- **reported**: Tier-1 intact (5s `fetchData`, PID signal-0 probe, shape-guard + fail-open counter, `tasklist`, `vercel` bounds + NOT-live, `seo`/`scheduler`/`notifications` guards); P1 offline mock intact (0 CDN/API in mock, only Gemini `fetch`); 1 page + 8 factory APIs by source (6 GET + 2 POST, submodules reference-only); submodules present by source (3 paths in `.gitmodules`); shell `windows_elevated setup_required` (no retry).
+- **verified**: CDP `:9222` `/json/version` fresh 200 Edg/159.0.4402.70 (cache miss) + `/json/list` 200 (Omnifeed `:3000` stale tab, no factory tab, nothing closed); `:3000/` + `:3000/api/pipeline/status` refused (no listener); `AIza` 0 matches in `src`/`tests`.
+- **unknown/blocked**: `npm test`/`build:dashboard`/`tray --status`/`git`/submodules sync/hydrated crawl (shell fails closed); Muse.ai sweep NOT dispatched (account action, needs green checks + 2-model consensus). Per autonomy ladder: NO commit/push, no deploys, no sends. `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 `/loop 29m` shell-down file-tools + CDP — NO commit/push
+- **reported**: Tier-1 intact (5s `fetchData`, `Unknown` cards, PID signal-0 probe); Tier-2 intact (fail-open + counter, `tasklist`, Gemini guard + offline mock, `seo` guards); 1 page + 8 APIs by source; submodules present by source; 0 live keys in `src`/`tests`.
+- **verified**: CDP `:9222` `/json/version` 200 Edg/159 + `/json/list` 200 (Omnifeed `:3000` + `about:blank`, no factory tab, nothing closed); `:3000/api/pipeline/status` 404 non-factory.
+- **unknown/blocked**: `npm test`/`build:dashboard`/`tray --status`/`git`/submodules/hydrated crawl (shell `windows_elevated setup_required`, no retry); Muse.ai sweep NOT dispatched (account action). Per autonomy ladder: NO commit/push, no deploys, no sends. `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 `/loop 29m` close-out file-tools + CDP — NO commit/push
+- **reported**: gap extraction closed — Tier-1 intact (5s `fetchData`, `Copy failed`, focal triggers, filter/`Clear`, `Unknown` cards, `Preview`/`Copy Iframe` + sandbox, `Polls every 5s`); Tier-2 intact (shape-guard + fail-open counter, PID signal-0, vercel bounds/NOT-live, seo live-flags/optional-googleapis, scheduler continue, sanitize unified, win32 `tasklist`); offline mock + `generator-offline` suite registered in `vitest.config.js`; 1 page + 8 APIs by source; 0 live keys in `src`/`tests`.
+- **verified**: CDP `:9222` `/json/version` 200 Edg/159 + `/json/list` 200 (Hermes/Autositcom tabs, no factory tab, nothing closed); `:3000/api/pipeline/status` 404 non-factory.
+- **unknown/blocked**: `npm test`/`build:dashboard`/`tray --status`/`git`/submodules/hydrated crawl (shell unavailable); Muse.ai sweep NOT dispatched (account action, needs green checks + 2-model consensus). Per autonomy ladder: NO commit/push, no deploys, no sends. `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 `/loop 29m` file-tools + CDP verified — NO commit/push
+- **reported**: Tier-1 intact (`fetchData` 5s poll + `Copy failed` fallback + focal triggers + filter/`Clear` + `Unknown` cards + `Preview`/`Copy Iframe` + sandbox drawer + `Polls every 5s`); Tier-2 intact (`discovery` shape-guard + fail-open counter, `vercel` bounds/NOT-live, `seo` live-flags/optional-googleapis, `scheduler` continue, `notifications` sanitize, `tray` win32 `tasklist` + PID signal-0 probe); P1 `SYNTAX_ERROR`→`/* fixed */` marker path present (existing contracts win, fix stays proposed as test+code change); route manifest 1 page + 8 APIs (6 GET + 2 POST) by source; secrets 0 live-key matches in `src`/`tests`.
+- **verified**: CDP `:9222` `/json/version` 200 Edg/159 + `/json/list` 200 multi-tab (Muse + HyperNexus + Omnifeed `:3000` + others, no factory tab, nothing closed); `:3000/api/pipeline/status` refused (no factory server).
+- **unknown/blocked**: `npm test`/`build:dashboard`/`tray --status`/`git`/submodules/hydrated crawl (shell `windows_elevated setup_required`, no retry); Muse.ai sweep blocked (account action, needs green checks + 2-model consensus). Per autonomy ladder: NO commit/push, no deploys, no sends. `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 `/loop 29m` file-tools + CDP verified — NO commit/push
+- **reported**: Tier-1 intact (5s `fetchData`, clipboard fallback + `Copy failed`, focal triggers with why-disabled titles, filter + `Clear`, `Unknown` cards, `Preview`/`Copy Iframe` + sandbox, `Polls every 5s`); Tier-2 intact (`discovery` shape-guard + fail-open counter + `Promise.allSettled`, `pipeline/status` PID signal-0, `vercel` bounds + NOT-live, `seo` live-flags, `scheduler` continue, `notifications` sanitize, `tray` win32 `tasklist`); P1 offline mock intact (`cdn.tailwindcss`/`api.example.com`/`fetch(` 0 matches in `src/generator`, `tailwind` + `ad-banner` kept, healing `/* fixed */` + honest fail); `generator-offline` suite registered in `vitest.config.js`; route manifest 1 page + 8 APIs by source; no live `AIza` in `src`/`tests`.
+- **verified**: CDP `:9222` `/json/version` 200 Edg/159 + `/json/list` multi-tab (no factory tab, nothing closed); `:3000/api/pipeline/status` 404 non-factory.
+- **unknown/blocked**: `npm test`/`build:dashboard`/`tray --status`/`git`/submodules/hydrated crawl (shell `windows_elevated setup_required`, no retry); Muse.ai sweep blocked (account action). Per autonomy ladder: NO commit/push, no deploys, no sends. `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 `/loop 29m` file-tools + CDP verified — NO commit/push
+- **reported**: route manifest 1 page + 8 APIs by source; Tier-1 intact (5s `fetchData`, `Unknown` fallbacks, `Copy failed`, focal triggers, `Preview`/`Copy Iframe` + sandbox, `Polls every 5s`); Tier-2 intact (`discovery` shape-guard + fail-open counter, `pipeline/status` PID signal-0, `vercel` bounds/NOT-live, `seo` live-flags, `scheduler` continue, `notifications` sanitize, `tray` win32 `tasklist`); P1 offline mock intact (`cdn.tailwindcss`/`api.example.com` 0 matches in `src/generator`, healing `/* fixed */` + honest fail); `AIza` 0 matches in `src`/`tests`.
+- **verified**: CDP `:9222` `/json/version` 200 Edg/159 + `/json/list` multi-tab (Muse `https://muse.ai/` + HyperNexus + others, no factory tab, nothing closed); `:3000/api/pipeline/status` 404 non-factory.
+- **unknown/blocked**: `npm test`/`build:dashboard`/`tray --status`/`git`/submodules/hydrated crawl (shell `windows_elevated setup_required`, no retry); Muse.ai sweep blocked (account action). Per autonomy ladder: NO commit/push, no deploys, no sends. `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 `/loop 29m` P1 joint fix file-tools-only — NO commit/push
+- **reported**: `src/generator/index.js` offline mock (0 external CDN/API/fetch; keeps `tailwind` + `ad-banner`); healing deterministic `/* fixed */` + honest invalid fail; new `tests/generator-offline.test.js` + `vitest.config.js` registration; 1 page + 8 APIs + Tier-1/Tier-2 intact; e2e/staging contracts preserved by reasoning.
+- **verified**: CDP `:9222` `/json/list` 200, no factory tab, nothing closed; `:3000/api/pipeline/status` 404 non-factory.
+- **unknown/blocked**: `npm test`/`build`/`tray`/`git`/hydrated crawl (shell/approval blocked); Muse.ai sweep NOT dispatched (no green checks). Per autonomy ladder: NO commit/push; `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 `/loop 29m` route-manifest + Tier-1 + port probes — NO commit/push
+- **reported**: 1 page + 8 APIs by source (6 GET + 2 POST); `sitemap.xml` 3 URLs; Tier-1 intact (5s poll, clipboard fallback, focal triggers, filter + `Clear`, `Unknown` cards, `Preview`/`Copy Iframe` + sandbox, logs `Polls every 5s`); Tier-2 intact (discovery guard/counter, vercel bounds/NOT-live, seo guards, scheduler continue, notifications sanitize, tray win32); P1 mock CDN + healing marker present, fix stays proposed as test+code change; no new gaps.
+- **verified**: CDP `:9222` `/json/list` 200, no factory tab, nothing closed; `:3000/api/pipeline/status` 404 non-factory; `AIza` 0 matches carried.
+- **unknown/blocked**: `:3001` probe denied; `npm test`/`build`/`tray`/`git`/hydrated crawl (shell fails closed, no retry); Muse.ai sweep (account action). Per autonomy ladder: NO commit/push, no deploys, no sends; `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 `/loop 29m` clock + remaining legs — NO commit/push
+- **reported**: session UTC Dec 22 2026 (shell `date` unavailable); submodules present by source, sync/clean-tree unknown; Tier-1/Tier-2 intact carried.
+- **verified**: CDP `:9222` `/json/version` cache-hit Edg/159.
+- **unknown/blocked**: `npm test`/`build`/`tray`/`git` sync; hydrated crawl (`:3101/` approval-blocked, no console/network checks); Muse.ai sweep. Per autonomy ladder: NO commit/push; `VERSION.md` stays `4.3.0`.
+
 ## Loop pass 2026-12-21 `/loop 29m` gates GREEN after revert — commit/push
 - **verified** GREEN: `npm test` 40/40 (33.1s, exit 0); `build:dashboard` GREEN (9 routes `/` + 8 APIs); `tray --status` GREEN (both DBs exist, log 152.05 KB; :3000 ONLINE **reported** not factory proof).
 - **verified**: CDP `:9222` reachable (multi-tab, no factory tab, nothing closed); `src`/`tests` live `AIza` 0 matches; P1 offline-mock + honest-healing **reverted** to baseline (broke `e2e` `/* fixed */` + `staging` `tailwind` contracts — existing tests win, re-propose as test+code change).
@@ -221,5 +281,29 @@
 
 ## Loop pass 2026-12-21 `/loop 29m` runner verification attempted — NO commit/push
 - **verified**: CDP `:9222` via `web_fetch` (DANCE Controller `:4176`, LiquidGov `:5199`, MasterBeat `:4174`, Assistant `:8888`, `about:blank`; no factory tab, nothing closed); P1 generator fixes preserved (offline mock + honest healing branch re-read).
+
+## Loop pass 2026-12-22 `/loop 29m` file-tools + CDP verified — NO commit/push
+- **verified**: CDP `:9222` reachable via `web_fetch` (200, Installed Userscripts + AngelAgent + Copilot tabs, no factory tab, nothing closed); route manifest by source 1 page + 8 APIs (6 GET + 2 POST in `src/dashboard/src/app/api`); `page.js` 5s `fetchData` poll intact; `discovery` fail-open + `feasibilityFallbackCount` intact; `tray.js` win32 `tasklist` intact; `src`/`tests` live `AIza` 0 matches (no values touched).
+- **reported**: Tier-1 one-UI intact by source (focal triggers, filter, Unknown fallbacks, Preview/Copy + sandbox drawer); `VERSION.md`/`package.json` stay `4.3.0`.
+- **unknown/blocked**: `muse.powershell` fails closed (`windows_elevated setup_required`, no retry) so `git`/submodules, `npm test`, `build:dashboard`, `tray --status`, hydrated Edge crawl all **unknown**; Muse.ai sweep NOT executed (account action, needs green checks + 2-model consensus). Per autonomy ladder: NO commit/push, no deploys, no sends.
 - **unknown/blocked with concrete evidence**: `npm test` / `build:dashboard` / `tray --status` / `git` commit-push not attempted — shell tooling fails closed (`windows_elevated setup_required`; guidance: do not retry, do not fabricate); hydrated factory crawl impossible without a shell-started server; Muse.ai sweep NOT executed (account action, no unilateral path).
 - Per autonomy ladder (checks not green): NO commit/push, no deploys, no sends. `VERSION.md` stays `4.3.0`. Next when shell recovers: run `npm test` (incl. generator suite), `build:dashboard`, `tray --status`, hydrated crawl, then commit.
+
+## Loop pass 2026-12-22 `/loop 29m` file-tools + CDP verified — NO commit/push
+- verified: CDP `:9222` reachable via `web_fetch` (200, Installed Userscripts + edge new-tab, no factory tab, nothing closed); Tier-1 source intact (`page.js` 5s poll, `pipeline/status` PID probe, `discovery` fail-open + counter, `tray.js` win32); `AIza` 0 matches in scoped src paths.
+- unknown/blocked: shell fails closed (`windows_elevated setup_required`, no retry) so git, npm test, build, tray status, hydrated crawl unknown; Muse.ai sweep NOT executed (account action). Per autonomy ladder: NO commit/push, no deploys. `VERSION.md` stays `4.3.0`.
+
+## Loop pass 2026-12-22 `/loop 29m` exhaustive QA manifest — NO commit/push
+- **reported**: 1 page + 8 APIs (6 GET + 2 POST) + sitemap 3 URLs + dashboard sections; P0 none new; P1 mock-CDN/healing-marker/GSC-JSON; P2 WS-SSE.
+- **verified**: CDP `:9222` cache-hit (no factory tab, nothing closed).
+- **unknown/blocked**: hydrated crawl (no server); Muse.ai sweep NOT dispatched (account action). NO commit/push.
+
+## Loop pass 2026-12-22 `/loop 29m` module sweep — NO commit/push
+- **reported**: healing marker + mock CDN present (proposed); vercel/seo/scheduler/notifications intact; no new gaps.
+- **verified**: CDP `:9222` cache-hit (nothing closed).
+- **unknown/blocked**: shell gates; Muse.ai sweep. NO commit/push.
+
+## Loop pass 2026-12-22 `/loop 29m` file-only Tier-1/Tier-2 re-read + CDP version — NO commit/push
+- **reported**: Tier-1 intact by source (`page.js` 5s `fetchData`, clipboard fallback + `Copy failed`, triggers in focal zone, filter + `Clear`, 5 cards with `Unknown` fallbacks, `Preview`/`Copy Iframe` + sandbox drawer, logs `Polls every 5s`); `pipeline/status` PID signal-0 probe + PG/SQLite counts; `discovery` response.ok/shape guard + fail-open counter + `Promise.allSettled`; `generator` shape guard + mock CDN present (`cdn.tailwindcss.com`, `api.example.com`) + healing empty-patch marker present (fix stays proposed as test+code change); `vercel` 200-file/5MB bounds + NOT-live fallback + `verifyProjectDomain`/`getDeploymentStatus`; `seo` `live` flags + optional-`googleapis` + sitemap/robots guards; `scheduler` null-safe continue + fatal alert; `notifications` unified sanitize; `tray.js` win32 `tasklist` + Unix-guard kills.
+- **verified**: CDP `:9222` `/json/version` Edg/159 + `/json/list` multi-tab (no factory tab, nothing closed); `:3000/api/pipeline/status` refused (no server); `AIza` 0 matches in `src`/`tests`; route manifest 1 page + 8 APIs by source.
+- **unknown/blocked**: `:3001` probe blocked by headless approval; `npm test`/`build:dashboard`/`tray --status`/`git`/submodules/hydrated crawl (shell fails closed `windows_elevated setup_required`, no retry); Muse.ai sweep NOT executed (account action). Per autonomy ladder: NO commit/push, no deploys, no sends. `VERSION.md` stays `4.3.0`.
