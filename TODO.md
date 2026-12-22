@@ -187,3 +187,6 @@
 - **verified** GREEN: `npm test` 40/40 (17 files, 100.65s); `build:dashboard` GREEN (9 routes `/` + 8 APIs); `tray --status` GREEN (STOPPED, both DBs exist, 175.55 KB log).
 - **verified**: hydrated `:3101` 7/7 GET 200s + edge inputs `lines=abc`/`999999` 200 + POST `webhook-test` 200 mock/skipped (zero send); CDP `:9222` Edg/159 re-verified, `:3101` freed by PID stop; Tier-1/Tier-2 intact; `AIza` 0 matches; no source edits.
 - **unknown/blocked**: POST `pipeline/run` (cycle-spawn refused, needs consensus); client-JS console; Muse.ai sweep (account action). `VERSION.md` stays `4.3.0`.
+## Verification Ledger — 2026-12-22 Muse.ai locate (NO dispatch, docs push)
+- **verified**: CDP `:9222` `/json/list` read-only — 135 tabs, one Muse tab (`Chat - Bobbi`, `https://muse.ai/`), nothing closed; thread context unverified.
+- **blocked**: post/poll is an external send under Robert's account (needs 2-model consensus + his action); no posting mechanism from here. Brief stays in `HANDOFF.md`. `VERSION.md` stays `4.3.0`.

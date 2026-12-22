@@ -1,5 +1,9 @@
 # Session Handoff Summary (v4.3.0)
 
+## Loop pass 2026-12-22 Muse.ai locate — NO dispatch, docs push
+- **verified**: CDP `:9222` `/json/list` read-only — 135 tabs, one Muse tab (`Chat - Bobbi`, `https://muse.ai/`), nothing closed. Title is generic; project-thread context **unverified** (cannot read thread without interacting).
+- **blocked**: posting the sweep brief + polling is an external send under Robert's account (needs 2-model unanimous pass + his action), and no posting mechanism exists from here. Paste-ready brief stays in the dual-agent close-out entry below; cross-verification runs when he pastes Muse's reply back. No source changes; GREEN gates + commit `9222664` preserved. `VERSION.md` stays `4.3.0`.
+
 ## Loop pass 2026-12-22 `/loop 29m` full close-out — gates GREEN, commit/push
 - **verified** GREEN: `npm test` 40/40 (17 files, 100.65s); `build:dashboard` GREEN (9 routes `/` + 8 APIs); `tray --status` GREEN (STOPPED, both DBs exist, 175.55 KB log).
 - **verified**: hydrated `:3101` crawl 7/7 GET 200s (`/`, `apps` 12 rows, `routes` 5 rows, `seo` mock 3 URLs, `logs?lines=5` live tail, `pipeline/status` truthful offline 5/12, `deployer/status` simulated-mock) + edge inputs `lines=abc`/`999999` 200 + POST `webhook-test` 200 mock/skipped (zero external send); CDP `:9222` re-verified Edg/159 (no factory tab, nothing closed); server stopped by PID (node, `:3101` free); `AIza` 0 matches in `src`/`tests`; Tier-1/Tier-2 intact by source; no source edits.
