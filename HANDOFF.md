@@ -5,6 +5,11 @@
 - **verified**: CDP `:9222` `/json/version` 200 Edg/159.0.4402.70 + `/json/list` 200 (no factory tab, nothing closed); `AIza` 0 matches in `src`/`tests`; submodules pinned (platforms/scrapingant/shadcn-ui checked out).
 - **unknown/blocked**: hydrated factory crawl (no server); Muse.ai sweep NOT dispatched (account action, needs 2-model consensus). Offline mock + `generator-offline` suite stay **proposed** as joint test+code change; `VERSION.md` stays `4.3.0`.
 
+## Loop pass 2026-12-22 exhaustive QA crawl — gates GREEN, commit/push
+- **verified**: manifest 1 page + layout + 8 APIs + `sitemap.xml` 3 URLs + sandbox drawer; hydrated `:3101` 7/7 GET 200s (status truthful offline 5/12, apps 12, routes 5, seo mock 3 URLs, logs live tail, deployer mock) + edge inputs `lines=abc`/`999999` 200; no 4xx/5xx on GETs; backend log mock-fallbacks only.
+- **reported**: 2 POSTs by source (`dryRun` flag, mock/skipped) — NOT live-exercised (headless approval denied, needs 2-model consensus).
+- **unknown**: client-JS console (no browser automation); Muse.ai sweep NOT dispatched (account action). Server stopped by PID, port free; CDP re-verified (no factory tab, nothing closed); `VERSION.md` stays `4.3.0`.
+
 ## Loop pass 2026-12-22 P1 source re-verify — NO commit/push
 - **verified**: P1 mock-offline + honest-healing present by source (`index.js:106-128` inline mock, 0 CDN/API `fetch`; `:205-211` marker-to-`/* fixed */` repair + honest fail); e2e/staging/generator-offline contracts hold by source reasoning.
 - **unknown/blocked**: runner proof (`npm test`), build, tray, git sync, CDP crawl, Muse.ai sweep (shell fails closed). Needs unsandboxed run before any commit/push. `VERSION.md` stays `4.3.0`.
