@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## [Unreleased]
+- Loop 2026-12-23 `/loop 29m` full gates + hydrated crawl GREEN (commit/push): `npm test` 42/42 + `build:dashboard` GREEN (9 routes) + `tray --status` GREEN; `:3101` 7/7 GET 200s + edge inputs + `webhook-test` mock/skipped; submodules in sync; AI branches merged; CDP `:9222` refused (Edge down); Muse.ai sweep NOT dispatched (account action); `VERSION.md` stays `4.3.0`.
 - Loop 2026-12-23 `/loop 29m` P1 joint fix verified GREEN (commit/push): `npm test` 42/42 (18 files) incl. `generator-offline` (+2), `dynamic-data` passes natively; `build:dashboard` GREEN (9 routes); `tray --status` GREEN (STOPPED, both DBs); CDP `:9222` refused (Edge down); `:3101` crawl headless-denied; Muse.ai sweep NOT dispatched (account action); `VERSION.md` stays `4.3.0`.
 - Loop 2026-12-22 `/loop 29m` shell-down + CDP-refused (NO commit/push): Edge `:9222` refused (10061, down); `AIza` 0 in `src`/`tests`; Tier-1/Tier-2 + P1 mock/healing intact by source; runner gates + Muse.ai sweep blocked; `VERSION.md` stays `4.3.0`.
 - Loop 2026-12-22 `/loop 29m` shell-down file-tools-only (NO commit/push): CDP `:9222` fresh 200 Edg/159.0.4402.72 + `/json/list` 200, nothing closed; `:3000` refused, `:3101` policy-blocked; 8 APIs + Tier-1/Tier-2 intact by source; P1 mock + offline suite present, runner proof pending (`dynamic-data` prior RED); git/test/build/tray/crawl + Muse.ai sweep blocked; `VERSION.md` stays `4.3.0`.
