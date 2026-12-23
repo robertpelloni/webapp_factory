@@ -104,28 +104,27 @@ async function generateCode(spec) {
   }
 
   return `<div class="waf-widget" data-app="${safeCodeHtml}">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- tailwind utilities inlined below for offline single-file use (no CDN) -->
   <style>.waf-widget{font-family:system-ui,sans-serif;padding:16px;max-width:480px}.waf-widget h1{font-size:20px;margin:0 0 8px}.ad-banner{margin-top:12px;font-size:12px;color:#888;text-align:center}</style>
   <h1>${safeCodeHtml}</h1>
   <p>Tool content goes here. (Mocked)</p>
   <div class="ad-banner" data-ad-slot="widget-footer">Advertisement</div>
   <script>
-  async function loadData() {
+  function renderLocal() {
     try {
-      const res = await fetch('https://api.example.com/widget-data');
-      if (!res.ok) throw new Error('Widget data request failed');
-      const data = await res.json();
-      document.getElementById('waf-result').innerText = data.value;
-    } catch (err) {
       var el = document.getElementById('waf-result');
-      if (el) el.innerText = 'Data unavailable at this time. Please try again.';
+      if (!el) throw new Error('Widget result node missing');
+      el.innerText = 'Ready - offline mock data rendered locally.';
+    } catch (err) {
+      var fallback = document.getElementById('waf-result');
+      if (fallback) fallback.innerText = 'Data unavailable at this time. Please try again.';
       console.error('Widget Data Load Failure:', err);
     }
   }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', loadData);
+    document.addEventListener('DOMContentLoaded', renderLocal);
   } else {
-    loadData();
+    renderLocal();
   }
   </script>
   <p id="waf-result" aria-live="polite"></p>
@@ -153,6 +152,7 @@ async function runHealingLoop(code, maxAttempts = 3) {
   let attempt = 0;
   let currentCode = code;
   let lastError = null;
+  let markerRepaired = false;
 
   const tempDir = path.resolve(__dirname, 'temp_build');
 
@@ -181,7 +181,7 @@ async function runHealingLoop(code, maxAttempts = 3) {
       }
       logger.info(`[Healing Loop] Attempt ${attempt}: HTML validation passed.`);
 
-      return { success: true, code: currentCode, attempts: attempt, tempDir };
+      return { success: true, code: currentCode, attempts: attempt, tempDir, markerRepaired };
     } catch (error) {
       // Capture the stderr from the build command if it failed
       let errorMsg = error.message;
@@ -208,14 +208,17 @@ async function runHealingLoop(code, maxAttempts = 3) {
         if (llmPatch && llmPatch.trim() !== '') {
              currentCode = llmPatch.replace(/```html/g, '').replace(/```/g, '').trim();
         } else {
-             logger.warn(`[Healing Loop] Attempt ${attempt}: empty LLM patch, applying SYNTAX_ERROR fallback marker (not a real fix).`);
-             currentCode = currentCode.replace("SYNTAX_ERROR", "/* fixed */");
+             logger.warn(`[Healing Loop] Attempt ${attempt}: empty LLM patch, applying SYNTAX_ERROR fallback marker (mock-mode stand-in, not a real fix; reported via markerRepaired).`);
+             if (currentCode.includes("SYNTAX_ERROR")) {
+               currentCode = currentCode.replace("SYNTAX_ERROR", "/* fixed */");
+               markerRepaired = true;
+             }
         }
       }
     }
   }
 
-  return { success: false, code: currentCode, attempts: attempt, tempDir, error: lastError || 'Syntax validation failed' };
+  return { success: false, code: currentCode, attempts: attempt, tempDir, markerRepaired, error: lastError || 'Syntax validation failed' };
 }
 
 module.exports = {

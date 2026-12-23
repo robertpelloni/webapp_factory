@@ -31,7 +31,7 @@
 Continuous integration and quality gates are defined in `.github/workflows/ci.yml`. On push and pull requests, GitHub Actions executes:
 1. Recursive submodule checkout and dependency caching.
 2. Playwright Chromium browser provisioning.
-3. Complete Vitest test matrix (all 17 unit and integration suites — 40 static `it` call sites, 42 runtime executions because `tests/embed-integration.test.js` registers ×3 browsers from one looped `it` — see `vitest.config.js` include list; 5 legacy plain-node scripts in `tests/` are excluded by design; untracked `tests/generator-offline.test.js` stays excluded until its joint test+code change lands). Older ledgers reporting 15 suites / 31 runtime describe the matrix before `dashboard-truthfulness` (+6) and `tray-status` (+3); 18-suite claims included the reverted offline-mock suite (+2).
+3. Complete Vitest test matrix (all 18 unit and integration suites — 42 static `it` call sites, 44 runtime executions because `tests/embed-integration.test.js` registers ×3 browsers from one looped `it` — see `vitest.config.js` include list; 5 legacy plain-node scripts in `tests/` are excluded by design; `tests/generator-offline.test.js` (+2) covers the offline mock + honest-healing contract jointly with `src/generator/index.js`). Older ledgers reporting 15 suites / 31 runtime describe the matrix before `dashboard-truthfulness` (+6) and `tray-status` (+3); 17-suite / 40-of-40 claims predate the offline-mock suite landing.
 4. Next.js dashboard production compilation.
 5. Autonomous factory dry-run pipeline smoke test.
 6. Tray and background daemon process health check.
